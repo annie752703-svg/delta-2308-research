@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>電力與重電產業研究平台｜台達電 (2308) AI 基本面與量化實戰系統</title>
+<style>
+  :root {
+    --bg-primary: #F7F4EF;
+    --bg-secondary: #FDFBF7;
+    --bg-card: #FFFFFF;
+    --bg-subcard: #F0ECE3;
+    --bg-card-hover: #F5F1E8;
+    --border-color: #E2DBD0;
+    --border-strong: #C9BFA9;
+    --text-primary: #2D2620;
+    --text-secondary: #6E6256;
+    --accent-walnut: #8B5A2B;
+    --accent-terracotta: #B85D3B;
+    --accent-olive: #5C6B50;
+    --accent-ochre: #B47B2B;
+    --accent-plum: #7A5463;
+    --shadow-sm: 0 1px 3px rgba(45, 38, 32, 0.06), 0 1px 2px rgba(45, 38, 32, 0.04);
+    --shadow-md: 0 4px 12px rgba(45, 38, 32, 0.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    display: flex;
+    min-height: 100vh;
+  }
+  /* 側邊導覽列 */
+  .sidebar {
+    width: 280px;
+    background-color: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    overflow-y: auto;
+    box-shadow: var(--shadow-sm);
+  }
+  .brand {
+    padding: 20px;
+    border-bottom: 1px solid var(--border-color);
+    background: linear-gradient(180deg, #F3EFE6 0%, #FDFBF7 100%);
+  }
+  .brand-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent-walnut);
+    background: #EFE6D8;
+    border: 1px solid #DECDB4;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .brand h1 { font-size: 18px; font-weight: 800; color: var(--text-primary); }
+  .brand p { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+  .nav-group { padding: 16px 12px 8px; }
+  .nav-group-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: #8C7F70; padding: 0 12px 8px;
+  }
+  .nav-btn {
+    width: 100%; text-align: left; background: transparent; border: none;
+    color: var(--text-secondary); padding: 10px 12px; border-radius: 8px;
+    font-size: 14px; cursor: pointer; display: flex; align-items: center;
+    gap: 10px; transition: all 0.15s; margin-bottom: 4px;
+  }
+  .nav-btn:hover { background: var(--bg-subcard); color: var(--text-primary); }
+  .nav-btn.active {
+    background: linear-gradient(90deg, #EFE5D6, #F7F2E9);
+    color: var(--accent-walnut); border-left: 3px solid var(--accent-walnut); font-weight: 700;
+  }
+  .sidebar-footer {
+    margin-top: auto; padding: 16px; border-top: 1px solid var(--border-color);
+    font-size: 11px; color: var(--text-secondary); background: #F3EFE6;
+  }
+  /* 主內容區 */
+  .main { margin-left: 280px; flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .ticker-bar {
+    background: rgba(253, 251, 247, 0.96); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border-color); padding: 14px 28px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 16px; position: sticky; top: 0; z-index: 90; box-shadow: var(--shadow-sm);
+  }
+  .stock-identity { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .stock-code {
+    background: var(--accent-walnut); color: #ffffff; font-weight: 800;
+    font-size: 15px; padding: 4px 10px; border-radius: 6px;
+  }
+  .stock-name { font-size: 20px; font-weight: 800; color: var(--text-primary); }
+  .stock-sector {
+    font-size: 12px; color: var(--text-secondary); background: var(--bg-subcard);
+    padding: 3px 10px; border-radius: 6px; border: 1px solid var(--border-color); font-weight: 500;
+  }
+  .live-quote-box {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 20px;
+    background: var(--bg-subcard); padding: 8px 16px; border-radius: 10px;
+    border: 1px solid var(--border-color);
+  }
+  .price-main { display: flex; align-items: baseline; gap: 8px; }
+  .price-val { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .price-chg { font-size: 14px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+  .up { color: #B93829; }
+  .up-bg { background: #F9E3DF; color: #9E2A1C; }
+  .down { color: #3D6B48; }
+  .down-bg { background: #E1EDE3; color: #2E5437; }
+  .flat { color: #5C5248; }
+  .quote-meta {
+    display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary);
+    border-left: 1px solid var(--border-strong); padding-left: 14px;
+  }
+  .quote-meta div span {
+    display: block; color: var(--text-primary); font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .refresh-btn {
+    background: #EFE5D6; color: var(--accent-walnut); border: 1px solid #D8C5A8;
+    padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: 0.15s;
+  }
+  .refresh-btn:hover { background: #E5D5BC; }
+  .status-dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent-olive); margin-right: 5px; box-shadow: 0 0 6px rgba(92, 107, 80, 0.45);
+  }
+  .content { padding: 28px; max-width: 1280px; width: 100%; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .section-header { margin-bottom: 22px; }
+  .section-header h2 { font-size: 22px; font-weight: 800; margin-bottom: 6px; color: var(--text-primary); }
+  .section-header p { color: var(--text-secondary); font-size: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 1100px) { .grid-4, .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 820px) {
+    .sidebar { position: static; width: 100%; height: auto; }
+    body { flex-direction: column; }
+    .main { margin-left: 0; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .quote-meta { border-left: none; padding-left: 0; }
+  }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border-color);
+    border-radius: 12px; padding: 20px; box-shadow: var(--shadow-sm);
+  }
+  .card-title {
+    font-size: 15px; font-weight: 700; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; color: var(--text-primary); flex-wrap: wrap;
+  }
+  .kpi-val { font-size: 26px; font-weight: 800; margin: 6px 0; color: var(--text-primary); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-secondary); }
+  .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .badge-olive { background: #E5ECE0; color: #3D4B34; border: 1px solid #C8D6BE; }
+  .badge-ochre { background: #F7EBD6; color: #8F5E1B; border: 1px solid #E8D2AA; }
+  .badge-terracotta { background: #F8E3DC; color: #964224; border: 1px solid #E9C1B3; }
+  .badge-walnut { background: #EFE5D6; color: #70461E; border: 1px solid #D9C4A7; }
+  .badge-plum { background: #EFE3E8; color: #633F4D; border: 1px solid #D9C2CC; }
+  .table-wrap { overflow-x: auto; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border-color); }
+  th { background: var(--bg-subcard); color: var(--text-secondary); font-weight: 700; font-size: 12px; }
+  tr:hover td { background: #FAF8F3; }
+  .prompt-card {
+    background: var(--bg-card); border: 1px solid var(--border-color);
+    border-radius: 12px; padding: 18px; margin-bottom: 16px;
+    box-shadow: var(--shadow-sm); transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .prompt-card:hover { border-color: var(--accent-walnut); box-shadow: var(--shadow-md); }
+  .prompt-header {
+    display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: center; gap: 10px; margin-bottom: 10px;
+  }
+  .prompt-num {
+    background: var(--accent-walnut); color: #ffffff; font-weight: 800;
+    padding: 2px 8px; border-radius: 6px; font-size: 13px; margin-right: 8px;
+  }
+  .prompt-body {
+    background: #FAF8F3; border: 1px solid var(--border-color); border-radius: 8px;
+    padding: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px; color: #362E27; white-space: pre-wrap; margin-top: 10px;
+  }
+  .copy-btn {
+    background: #FFFFFF; color: var(--text-primary); border: 1px solid var(--border-strong);
+    padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;
+    font-weight: 600; transition: 0.15s;
+  }
+  .copy-btn:hover { border-color: var(--accent-walnut); color: var(--accent-walnut); background: #F7F2E9; }
+  .form-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px; margin-bottom: 16px;
+  }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; background: #FFFFFF; border: 1px solid var(--border-strong);
+    color: var(--text-primary); padding: 8px 12px; border-radius: 6px;
+    font-size: 14px; transition: border-color 0.15s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: var(--accent-walnut); box-shadow: 0 0 0 3px rgba(139, 90, 43, 0.14);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #9C6635, #734820); color: #ffffff;
+    border: none; padding: 9px 18px; border-radius: 8px; font-weight: 700;
+    font-size: 13.5px; cursor: pointer; box-shadow: 0 2px 6px rgba(115, 72, 32, 0.25);
+  }
+  .btn-primary:hover { opacity: 0.94; }
+  .bar-bg { background: #E8E1D5; height: 10px; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .thinker-card { border-top: 3px solid var(--accent-walnut); }
+  .thinker-card.creative { border-top-color: var(--accent-plum); }
+  .thinker-card.comm { border-top-color: var(--accent-olive); }
+  .thinker-card.inter { border-top-color: var(--accent-ochre); }
+  .alert-box {
+    background: #FAF2E1; border: 1px solid #E6D2AD; border-left: 4px solid var(--accent-ochre);
+    padding: 12px 16px; border-radius: 8px; font-size: 13px; color: #6B4714; margin-bottom: 18px;
+  }
+  .gate-item {
+    display: flex; align-items: flex-start; gap: 10px; background: var(--bg-subcard);
+    padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color);
+    margin-bottom: 8px; cursor: pointer;
+  }
+  .gate-item input[type="checkbox"] {
+    width: 16px; height: 16px; margin-top: 3px; accent-color: var(--accent-walnut);
+  }
+</style>
+</head>
+<body>
+
+<!-- 左側導覽側邊欄 -->
+<aside class="sidebar">
+  <div class="brand">
+    <span class="brand-badge">POWER & HEAVY ELECTRIC</span>
+    <h1>電力與重電產業研究</h1>
+    <p>台達電 (2308) AI 財報分析與實戰系統</p>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">研究總覽與實戰</div>
+    <button class="nav-btn active" onclick="switchTab('overview', this)">📊 台達電一頁公司摘要 & 即時報價</button>
+    <button class="nav-btn" onclick="switchTab('supplychain', this)">⚡ 電力與重電供應鏈 & 四象限圖</button>
+    <button class="nav-btn" onclick="switchTab('valuation', this)">🧮 估值、FCF折現與壓力測試</button>
+    <button class="nav-btn" onclick="switchTab('dashboard', this)">📋 我的戰情表 & 期末簡報匯出</button>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">AI 投資方法論 (四步驟)</div>
+    <button class="nav-btn" onclick="switchTab('steps', this)">🧭 四步驟架構 & 知識庫分身建置</button>
+    <button class="nav-btn" onclick="switchTab('prompts', this)">🤖 12 道 AI 指令庫 & 新聞矛盾分析</button>
+    <button class="nav-btn" onclick="switchTab('curriculum', this)">📚 18 週課程地圖與 SOP 紅線</button>
+    <button class="nav-btn" onclick="switchTab('skill', this)">🎭 資深投資人質詢 Skill 模擬</button>
+  </div>
+
+  <div class="sidebar-footer">
+    <div>資料來源：Anue 鉅亨網即時行情 (cnyes) / 公開資訊觀測站 (MOPS)</div>
+    <div style="margin-top:4px; color:#8C7F70;">參數自動儲存於本機瀏覽器 (localStorage)</div>
+  </div>
+</aside>
+
+<!-- 右側主內容區 -->
+<main class="main">
+  <!-- 頂部即時報價列 -->
+  <header class="ticker-bar">
+    <div class="stock-identity">
+      <span class="stock-code">2308.TW</span>
+      <div>
+        <div class="stock-name">台達電 <span style="font-size:13px; color:var(--text-secondary); font-weight:400;">Delta Electronics</span></div>
+      </div>
+      <span class="stock-sector">電力能源 / AI伺服器電源 / 基礎設施</span>
+    </div>
+
+    <div class="live-quote-box">
+      <div class="price-main">
+        <span id="live-price" class="price-val flat">--</span>
+        <span id="live-change" class="price-chg flat">-- (--)</span>
+      </div>
+      <div class="quote-meta">
+        <div>開盤 <span id="live-open">--</span></div>
+        <div>最高 <span id="live-high">--</span></div>
+        <div>最低 <span id="live-low">--</span></div>
+        <div>成交量(張) <span id="live-vol">--</span></div>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+        <button class="refresh-btn" onclick="fetchLiveStock()">↻ 更新即時股價</button>
+        <span id="quote-status" style="font-size:11px; color:var(--text-secondary);"><span class="status-dot"></span>連線鉅亨網中...</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- 分頁一：台達電一頁公司摘要 & 即時報價 -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="section-header">
+        <h2>台達電 (2308) 一頁公司摘要與六指標體質總檢</h2>
+        <p>對應指令⑪「股票資訊摘要」與指令④「六指標檢核表」——聚焦本業獲利能力、AI 電源與液冷散熱成長動能</p>
+      </div>
+
+      <div class="card" style="margin-bottom:18px; padding:14px 18px;">
+        <div style="font-size:12px; color:var(--text-secondary); margin-bottom:10px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px;">
+          <span>⚡ 電力與重電核心族群即時看板（串接 <a href="https://www.cnyes.com/twstock/2308" target="_blank" rel="noopener noreferrer" style="color:var(--accent-walnut); font-weight:700; text-decoration:underline;">Anue 鉅亨網</a> 即時報價）</span>
+          <span id="peer-update-time">更新時間：--</span>
+        </div>
+        <div class="grid-4" id="peer-ticker-grid">
+          <div style="background:var(--bg-subcard); padding:10px 14px; border-radius:8px; border:1px solid var(--border-color);">
+            <div style="font-size:12px; color:var(--text-secondary); font-weight:600;">2308 台達電 (AI電源/電網)</div>
+            <div style="font-size:18px; font-weight:800; margin-top:2px;" id="mini-2308">載入中...</div>
+          </div>
+          <div style="background:var(--bg-subcard); padding:10px 14px; border-radius:8px; border:1px solid var(--border-color);">
+            <div style="font-size:12px; color:var(--text-secondary); font-weight:600;">1519 華城 (特高壓變壓器)</div>
+            <div style="font-size:18px; font-weight:800; margin-top:2px;" id="mini-1519">載入中...</div>
+          </div>
+          <div style="background:var(--bg-subcard); padding:10px 14px; border-radius:8px; border:1px solid var(--border-color);">
+            <div style="font-size:12px; color:var(--text-secondary); font-weight:600;">1513 中興電 (GIS氣體絕緣開關)</div>
+            <div style="font-size:18px; font-weight:800; margin-top:2px;" id="mini-1513">載入中...</div>
+          </div>
+          <div style="background:var(--bg-subcard); padding:10px 14px; border-radius:8px; border:1px solid var(--border-color);">
+            <div style="font-size:12px; color:var(--text-secondary); font-weight:600;">2301 光寶科 (雲端電源管理)</div>
+            <div style="font-size:18px; font-weight:800; margin-top:2px;" id="mini-2301">載入中...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">獲利體質 (指令①) <span class="badge badge-olive">穩定</span></div>
+          <div class="kpi-val">34.08% ↗</div>
+          <div class="kpi-sub">2026 Q3 合併毛利率創高、營業利益率 <strong>16.55%</strong>（單季營業利益 326.2 億元、單季 EPS 9.04 元；資料來源：2026 Q3 合併財報）。</div>
+        </div>
+        <div class="card">
+          <div class="card-title">現金流健康 (指令②) <span class="badge badge-olive">健康</span></div>
+          <div class="kpi-val">901.6 億</div>
+          <div class="kpi-sub">2026 前三季累計營業現金流 (OCF) 遠高於稅後純益 691 億元；前三季累計自由現金流 (FCF) 達 <strong>416.1 億元</strong>（近四季累計 626.3 億）。</div>
+        </div>
+        <div class="card">
+          <div class="card-title">商業護城河 (指令⑤) <span class="badge badge-walnut">強護城河</span></div>
+          <div class="kpi-val">高轉換成本</div>
+          <div class="kpi-sub">深度綁定北美 CSP 雲端大廠與 NVIDIA AI 伺服器電源/液冷架構認證，具備 Grid-to-Chip 系統整合能力。</div>
+        </div>
+        <div class="card">
+          <div class="card-title">負債與償債 (指令③) <span class="badge badge-olive">安全</span></div>
+          <div class="kpi-val">54.00%</div>
+          <div class="kpi-sub">2026 Q3 負債比率（總負債 4,512.3 億 / 總資產 8,356.6 億），以營運應付帳款為主；帳上現金及約當現金高達 <strong>2,090 億元</strong>。</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">四大事業範疇與營收結構（AI 知識庫摘要）</div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:14px;">依據台達電年報與 2026 Q3 法說會架構拆解（供步驟二「打造 AI 專業分身」建立知識庫基準）：</p>
+          <div style="margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; font-size:13px;">
+              <span><strong>電源及零組件 (Power Electronics)</strong> — AI伺服器電源、散熱風扇/液冷、被動元件</span>
+              <span style="color:var(--accent-walnut); font-weight:700;">52%</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="width:52%; background:var(--accent-walnut);"></div></div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; font-size:13px;">
+              <span><strong>基礎設施 (Infrastructure)</strong> — 資料中心配電(UPS/HVDC)、儲能系統、電網微電網</span>
+              <span style="color:var(--accent-olive); font-weight:700;">24%</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="width:24%; background:var(--accent-olive);"></div></div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; font-size:13px;">
+              <span><strong>交通 (Mobility)</strong> — 電動車動力系統、車載充電器、熱管理</span>
+              <span style="color:var(--accent-ochre); font-weight:700;">12%</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="width:12%; background:var(--accent-ochre);"></div></div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:13px;">
+              <span><strong>自動化 (Automation)</strong> — 工業自動化 (IA)、樓宇自動化 (BA)</span>
+              <span style="color:var(--accent-plum); font-weight:700;">12%</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="width:12%; background:var(--accent-plum);"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">台達電六指標檢核表（指令④｜2026 Q3 財報實測）</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>核心指標</th><th>檢核標準</th><th>台達電 2026 Q3 財報實測值</th><th>燈號</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>ROIC 投入資本報酬率</strong></td><td>穩定 > 12% 且高於 WACC</td><td>年化約 <strong>19.5%</strong>（高階 AI 電源帶動資本效率）</td><td><span class="badge badge-olive">達標</span></td></tr>
+                <tr><td><strong>ROE 股東權益報酬率</strong></td><td>長期維持 15% ~ 20% 區間</td><td>年化約 <strong>24.1%</strong>（前三季稅後純益 691 億元）</td><td><span class="badge badge-olive">達標</span></td></tr>
+                <tr><td><strong>毛利率 / 營業利益率</strong></td><td>趨勢向上、研發具轉換率</td><td>毛利率 <strong>34.08%</strong> / 營益率 <strong>16.55%</strong>（2026 Q3）</td><td><span class="badge badge-olive">達標</span></td></tr>
+                <tr><td><strong>負債比率</strong></td><td>< 55%，帳上現金充沛</td><td><strong>54.00%</strong>（帳上現金 2,090 億元，淨現金部位）</td><td><span class="badge badge-olive">達標</span></td></tr>
+                <tr><td><strong>自由現金流 (FCF)</strong></td><td>近四季累計為正且覆蓋股利</td><td>2026 前三季累計 <strong>+416.1 億</strong>（近四季 +626.3 億）</td><td><span class="badge badge-olive">達標</span></td></tr>
+                <tr><td><strong>獲利成長動能</strong></td><td>受惠 AI 算力與電網升級</td><td>2026 前三季累計稅後純益年增 <strong>+61.0%</strong>（EPS 26.59元）</td><td><span class="badge badge-olive">強勁</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁二：電力與重電供應鏈 & 同業對照 & 四象限圖 -->
+    <section id="tab-supplychain" class="tab-panel">
+      <div class="section-header">
+        <h2>電力與重電供應鏈圖譜 & 同業四指標對照（指令⑤⑥）</h2>
+        <p>從發電、電網輸配電到 AI 資料中心機櫃內部供電，並以「毛利率 × ROIC 四象限」視覺化檢視護城河深度</p>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">1. 電網與特高壓輸配電（重電）</div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">受惠台電強韌電網計畫與美國電網汰舊換新（變壓器、GIS開關）。</p>
+          <ul style="font-size:13px; padding-left:18px; color:var(--text-primary);">
+            <li><strong>華城 (1519)：</strong>外銷美國電力級變壓器龍頭</li>
+            <li><strong>中興電 (1513)：</strong>國內 345kV GIS 開關高市占</li>
+            <li><strong>士電 (1503) / 亞力 (1514)：</strong>配電盤與晶圓廠重電設備</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color: var(--accent-walnut); background: linear-gradient(180deg, #F6EFE4 0%, #FFFFFF 100%);">
+          <div class="card-title">2. 資料中心電力架構（台達電主場） <span class="badge badge-walnut">核心研究</span></div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">從電網接入資料中心（Grid-to-Chip）的全套電源與散熱解決方案。</p>
+          <ul style="font-size:13px; padding-left:18px; color:var(--text-primary);">
+            <li><strong>台達電 (2308)：</strong>HVDC 高壓直流、UPS、機櫃電源 (Power Shelf)、液冷 CDU</li>
+            <li><strong>光寶科 (2301)：</strong>AI 伺服器電源與 BBU 備援電池模組</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">3. 儲能與微電網系統</div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">解決再生能源間歇性與 AI 資料中心尖峰用電衝擊。</p>
+          <ul style="font-size:13px; padding-left:18px; color:var(--text-primary);">
+            <li><strong>台達電 (2308)：</strong>PCS 功率調節系統、貨櫃型儲能與能源管理軟體</li>
+            <li><strong>森崴能源 (6806) / 泓德能源 (6873)：</strong>案場開發與綠電售電</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 毛利率 × ROIC 四象限視覺化對照圖 -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">
+          <span>📊 毛利率 × ROIC 護城河四象限圖（第 8 週 & 指令⑤⑥）</span>
+          <span class="badge badge-walnut">資料來源：各公司 2026 Q3 合併財務報告 (MOPS)</span>
+        </div>
+        <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">以毛利率 30% 與年化 ROIC 16% 為分界線，檢視電力與重電四家代表企業在 2026 年第 3 季財報的實際競爭位階：</p>
+        <div style="width:100%; overflow-x:auto;">
+          <svg viewBox="0 0 720 340" style="width:100%; max-width:720px; height:auto; display:block; margin:0 auto; background:#FAF8F3; border:1px solid var(--border-color); border-radius:10px;">
+            <!-- 四象限背景 -->
+            <rect x="70" y="25" width="305" height="135" fill="#F7EBD6" opacity="0.35"/>
+            <rect x="375" y="25" width="315" height="135" fill="#E5ECE0" opacity="0.65"/>
+            <rect x="70" y="160" width="305" height="135" fill="#F8E3DC" opacity="0.35"/>
+            <rect x="375" y="160" width="315" height="135" fill="#EFE5D6" opacity="0.35"/>
+
+            <!-- 軸線與中線 -->
+            <line x1="70" y1="25" x2="70" y2="295" stroke="#8C7F70" stroke-width="1.5"/>
+            <line x1="70" y1="295" x2="690" y2="295" stroke="#8C7F70" stroke-width="1.5"/>
+            <line x1="375" y1="25" x2="375" y2="295" stroke="#8B5A2B" stroke-width="1.2" stroke-dasharray="5,5"/>
+            <line x1="70" y1="160" x2="690" y2="160" stroke="#8B5A2B" stroke-width="1.2" stroke-dasharray="5,5"/>
+
+            <!-- 象限標籤 -->
+            <text x="84" y="46" font-size="12" font-weight="700" fill="#8F5E1B">高毛利 × 低ROIC（資本密集／利基）</text>
+            <text x="480" y="46" font-size="12" font-weight="700" fill="#3D4B34">高毛利 × 高ROIC（強護城河區）</text>
+            <text x="84" y="282" font-size="12" font-weight="700" fill="#964224">低毛利 × 低ROIC（紅海警戒區）</text>
+            <text x="480" y="282" font-size="12" font-weight="700" fill="#70461E">低毛利 × 高ROIC（規模周轉優勢）</text>
+
+            <!-- 軸標題 -->
+            <text x="380" y="325" font-size="12" font-weight="700" fill="#2D2620" text-anchor="middle">年化 ROIC 投入資本報酬率（%） → （基準線 16%）</text>
+            <text x="24" y="165" font-size="12" font-weight="700" fill="#2D2620" text-anchor="middle" transform="rotate(-90 24 165)">2026 Q3 單季毛利率（%） → （基準線 30%）</text>
+
+            <!-- 座標刻度 -->
+            <text x="375" y="310" font-size="11" fill="#6E6256" text-anchor="middle">16%</text>
+            <text x="60" y="164" font-size="11" fill="#6E6256" text-anchor="end">30%</text>
+
+            <!-- 資料點：台達電 (2308) 2026 Q3 GM 34.08%, ROIC 19.5% -->
+            <circle cx="465" cy="118" r="11" fill="#8B5A2B" stroke="#FFFFFF" stroke-width="2.5"/>
+            <text x="482" y="116" font-size="13" font-weight="800" fill="#2D2620">2308 台達電</text>
+            <text x="482" y="131" font-size="11" fill="#6E6256">毛利 34.08% / ROIC 19.5%</text>
+
+            <!-- 資料點：華城 (1519) 2026 Q3 GM 45.00%, ROIC 24.0% -->
+            <circle cx="565" cy="65" r="9" fill="#B47B2B" stroke="#FFFFFF" stroke-width="2"/>
+            <text x="580" y="63" font-size="12.5" font-weight="700" fill="#2D2620">1519 華城</text>
+            <text x="580" y="78" font-size="11" fill="#6E6256">毛利 45.00%（外銷缺口高）</text>
+
+            <!-- 資料點：中興電 (1513) 2026 Q3 GM 27.60%, ROIC 14.2% -->
+            <circle cx="320" cy="182" r="9" fill="#5C6B50" stroke="#FFFFFF" stroke-width="2"/>
+            <text x="180" y="180" font-size="12.5" font-weight="700" fill="#2D2620">1513 中興電</text>
+            <text x="180" y="195" font-size="11" fill="#6E6256">毛利 27.60% / ROIC 14.2%</text>
+
+            <!-- 資料點：光寶科 (2301) 2026 Q3 GM 25.90%, ROIC 15.5% -->
+            <circle cx="355" cy="218" r="9" fill="#7A5463" stroke="#FFFFFF" stroke-width="2"/>
+            <text x="200" y="216" font-size="12.5" font-weight="700" fill="#2D2620">2301 光寶科</text>
+            <text x="200" y="231" font-size="11" fill="#6E6256">毛利 25.90% / ROIC 15.5%</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">同業競爭力四指標對照表（指令⑥｜2026 Q3 MOPS 實測對照）</div>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">原則：「市佔率看趨勢不看水位」，以下數字均取自各公司 <strong>2026 年第 3 季合併財務報告</strong>：</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>公司代號 / 名稱</th><th>核心產品定位</th><th>2026 Q3 毛利率</th><th>2026 Q3 營業利益率</th><th>客戶與市場集中度</th><th>護城河類型 (指令⑤)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="background: #F6EFE4;">
+                <td><strong>2308 台達電</strong></td>
+                <td>AI伺服器電源、液冷散熱、資料中心基礎設施、EV</td>
+                <td><strong>34.08%</strong>（創單季新高）</td>
+                <td><strong>16.55%</strong>（單季營益 326.2 億）</td>
+                <td>分散（全球一線 CSP、車廠、工業客戶）</td>
+                <td><span class="badge badge-walnut">無形資產 + 轉換成本 + 規模優勢</span></td>
+              </tr>
+              <tr>
+                <td><strong>2301 光寶科</strong></td>
+                <td>雲端電源、BBU 備援電池、光電半導體</td>
+                <td><strong>25.90%</strong>（高階雲端比重升）</td>
+                <td><strong>15.10%</strong>（精實聚焦見效）</td>
+                <td>中高（北美雲端資料中心客戶為主）</td>
+                <td><span class="badge badge-olive">轉換成本 + 客戶認證</span></td>
+              </tr>
+              <tr>
+                <td><strong>1519 華城</strong></td>
+                <td>電力級/配電級變壓器、統包工程</td>
+                <td><strong>45.00%</strong>（外銷美國高毛利）</td>
+                <td><strong>30.01%</strong>（在手訂單能見度高）</td>
+                <td>中（台電 + 美國電力公司）</td>
+                <td><span class="badge badge-ochre">產能認證門檻（週期性需留意）</span></td>
+              </tr>
+              <tr>
+                <td><strong>1513 中興電</strong></td>
+                <td>GIS 氣體絕緣開關、氫能、嘟嘟房</td>
+                <td><strong>27.60%</strong>（國內特高壓寡占）</td>
+                <td><strong>18.58%</strong>（營收穩健創高）</td>
+                <td>高（高度集中於台電電網標案）</td>
+                <td><span class="badge badge-olive">特許認證 + 寡占市場</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁三：估值、FCF折現與壓力測試 -->
+    <section id="tab-valuation" class="tab-panel">
+      <div class="section-header">
+        <h2>台達電 (2308) 估值區間、FCF 折現與壓力測試計算機</h2>
+        <p>完整實作指令⑦「本益比歷史區間 ＋ 簡化自由現金流 (8% / 10%) 估值」與指令⑧「營收 -20% 壓力測試」（預設代入 2026 Q3 MOPS 財報基準）</p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">1. 本益比歷史區間與 1/3 × 3 分批進場（指令⑦）</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>2026 預估全年 EPS (元，前三季已賺 26.59)</label>
+              <input type="number" id="calc-eps" value="38.16" step="0.1" oninput="runValuation(); saveState();">
+            </div>
+            <div class="form-group">
+              <label>目前股價 (元，可自動帶入)</label>
+              <input type="number" id="calc-price" value="940" step="1" oninput="runValuation();">
+            </div>
+            <div class="form-group">
+              <label>歷史低檔 PE (倍)</label>
+              <input type="number" id="pe-low" value="18" step="1" oninput="runValuation(); saveState();">
+            </div>
+            <div class="form-group">
+              <label>歷史中位 PE (倍)</label>
+              <input type="number" id="pe-mid" value="24" step="1" oninput="runValuation(); saveState();">
+            </div>
+            <div class="form-group">
+              <label>歷史高檔 PE (倍)</label>
+              <input type="number" id="pe-high" value="30" step="1" oninput="runValuation(); saveState();">
+            </div>
+            <div class="form-group">
+              <label>預計總投入資金 (新台幣元)</label>
+              <input type="number" id="total-budget" value="300000" step="10000" oninput="runValuation(); saveState();">
+            </div>
+          </div>
+
+          <div style="background:var(--bg-subcard); padding:14px; border-radius:8px; border:1px solid var(--border-color);">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+              <span>目前隱含本益比 (Forward PE)：</span>
+              <strong id="res-pe" style="color:var(--accent-walnut);">-- 倍</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+              <span>估值位階判定：</span>
+              <span id="res-zone" class="badge badge-walnut">--</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:13px; color:var(--text-secondary);">
+              <span>低檔價：<strong id="val-low" style="color:var(--text-primary);">--</strong></span>
+              <span>合理中位價：<strong id="val-mid" style="color:var(--accent-olive);">--</strong></span>
+              <span>高檔警戒價：<strong id="val-high" style="color:var(--accent-terracotta);">--</strong></span>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <div style="font-size:13px; font-weight:700; margin-bottom:6px;">📌 1/3 × 3 分批進場規劃（第 13 週 SOP）</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>批次</th><th>觸發條件</th><th>建議價位</th><th>配置金額</th></tr></thead>
+                <tbody id="batch-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">2. 簡化自由現金流 (FCF) 折現估值（指令⑦ 進階）</div>
+          <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">代入近四季累計真實 FCF（<strong>626.3 億元</strong>，MOPS 現金流量表），並採用貼近長期全球 GDP 的保守永續成長率 <strong>2.5%</strong> 搭配 8% / 10% 折現：</p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>近四季累計自由現金流 (億元)</label>
+              <input type="number" id="fcf-annual" value="626.3" step="10" oninput="runFcfValuation(); saveState();">
+            </div>
+            <div class="form-group">
+              <label>流通在外股數 (億股，股本 259.8 億)</label>
+              <input type="number" id="fcf-shares" value="25.98" step="0.01" oninput="runFcfValuation(); saveState();">
+            </div>
+            <div class="form-group">
+              <label>保守永續成長率 g (%)</label>
+              <input type="number" id="fcf-growth" value="2.5" step="0.5" oninput="runFcfValuation(); saveState();">
+            </div>
+            <div class="form-group">
+              <label>安全邊際折扣 (%)</label>
+              <input type="number" id="fcf-mos" value="15" step="5" oninput="runFcfValuation(); saveState();">
+            </div>
+          </div>
+
+          <div style="background:var(--bg-subcard); padding:14px; border-radius:8px; border:1px solid var(--border-color); font-size:13.5px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+              <span>每股近四季自由現金流 (FCF / 股)：</span>
+              <strong id="fcf-per-share" style="color:var(--text-primary);">-- 元</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+              <span>要求報酬率 <strong>8%</strong> 內在價值：</span>
+              <strong id="fcf-val-8" style="color:var(--accent-olive);">-- 元</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+              <span>要求報酬率 <strong>10%</strong> 嚴格內在價值：</span>
+              <strong id="fcf-val-10" style="color:var(--accent-walnut);">-- 元</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+              <span>目前市價 vs FCF 內在價值判定：</span>
+              <span id="fcf-price-compare" class="badge badge-ochre">--</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding-top:8px; border-top:1px solid var(--border-color);">
+              <span>打折後「具安全邊際買點」(8% 基準)：</span>
+              <strong id="fcf-buy-target" style="color:var(--accent-terracotta);">-- 元以下</strong>
+            </div>
+          </div>
+          <p style="font-size:12px; color:var(--text-secondary); margin-top:10px;">💡 模型說明：單一階段 Gordon 模型假設公司永續成長，故 g 設定為保守的 2.5%（不高於長期 GDP 增速），並與左側 PE 區間交叉驗證。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">3. 營收 -20% 壓力測試模擬器（指令⑧｜2026 Q3 財報實測）</div>
+        <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">以台達電 2026 年預估年化營收 7,200 億元（前三季已達 5,450 億）、Q3 毛利率 34.08% 與帳上現金 2,090 億元為基準進行黑天鵝壓力測試（單位：億元）。</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>基準年營收 (億元，2026 預估)</label>
+            <input type="number" id="st-rev" value="7200" oninput="runStressTest(); saveState();">
+          </div>
+          <div class="form-group">
+            <label>基準毛利率 (%，2026 Q3 實際)</label>
+            <input type="number" id="st-gm" value="34.08" step="0.1" oninput="runStressTest(); saveState();">
+          </div>
+          <div class="form-group">
+            <label>固定營業費用 (億元/年)</label>
+            <input type="number" id="st-opex" value="1280" oninput="runStressTest(); saveState();">
+          </div>
+          <div class="form-group">
+            <label>帳上現金及約當現金 (億元，2026 Q3)</label>
+            <input type="number" id="st-cash" value="2090" oninput="runStressTest(); saveState();">
+          </div>
+        </div>
+
+        <div style="background:var(--bg-subcard); padding:14px; border-radius:8px; border:1px solid var(--border-color); font-size:13.5px;">
+          <div class="grid-3" style="margin-bottom:8px;">
+            <div>基準正常營業利益：<strong id="st-base-op" style="color:var(--accent-olive);">-- 億元</strong></div>
+            <div>營收 -20% 且毛利降 3% 營業利益：<strong id="st-shock-op" style="color:var(--accent-ochre);">-- 億元</strong></div>
+            <div>本業損平下帳上現金可支應月數：<strong id="st-runway" style="color:var(--accent-walnut);">-- 個月</strong></div>
+          </div>
+          <div id="st-verdict" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border-color); color:var(--text-primary); font-size:12.5px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁四：我的戰情表 & 進場三道門 SOP & 期末簡報匯出 -->
+    <section id="tab-dashboard" class="tab-panel">
+      <div class="section-header">
+        <h2>我的台達電 (2308) 戰情表 & 期末 10 分鐘簡報匯出器</h2>
+        <p>整合步驟三「戰情表四類思考者壓力測試」、指令⑨「每週巡檢」與第 18 週「期末發表會簡報大綱」（資料自動記憶於本機）</p>
+      </div>
+
+      <div id="gate-decision-banner" class="alert-box" style="font-weight:600;"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">1. 設定持股戰情參數與進場三道門（第 13～14 週 SOP）</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>目前持有張數 (張)</label>
+              <input type="number" id="wp-lots" value="0" min="0" step="1" oninput="buildWarRoomPrompt(); saveState();">
+            </div>
+            <div class="form-group">
+              <label>平均持股成本 (元)</label>
+              <input type="number" id="wp-cost" value="0" min="0" step="1" oninput="buildWarRoomPrompt(); saveState();">
+            </div>
+            <div class="form-group">
+              <label>設定停損紅線價 (元，24x PE 進場後 -9%)</label>
+              <input type="number" id="wp-stop" value="830" step="5" oninput="buildWarRoomPrompt(); saveState();">
+            </div>
+            <div class="form-group">
+              <label>設定停利減碼價 (元，30x PE 警戒區)</label>
+              <input type="number" id="wp-target" value="1145" step="5" oninput="buildWarRoomPrompt(); saveState();">
+            </div>
+          </div>
+
+          <div style="font-size:13px; font-weight:700; margin-bottom:8px; color:var(--text-primary);">🚪 進場三道門檢核狀態（勾選已通過的條件）：</div>
+          <label class="gate-item">
+            <input type="checkbox" id="gate-1" checked onchange="buildWarRoomPrompt(); saveState();">
+            <div><strong>第一道門（基本面門）：</strong>2026 Q3 毛利率達 34.08%（守穩 31% 以上）、營業利益年增且自由現金流為正。</div>
+          </label>
+          <label class="gate-item">
+            <input type="checkbox" id="gate-2" onchange="buildWarRoomPrompt(); saveState();">
+            <div><strong>第二道門（估值門）：</strong>目前股價已回落至歷史中位 PE (24倍，約 916 元) 以下，具備合理安全邊際。</div>
+          </label>
+          <label class="gate-item">
+            <input type="checkbox" id="gate-3" checked onchange="buildWarRoomPrompt(); saveState();">
+            <div><strong>第三道門（資金紀律門）：</strong>已規劃 1/3 × 3 分批資金配置，單一標的曝險不超過總資金 25%。</div>
+          </label>
+
+          <div class="form-group" style="margin-top:12px;">
+            <label>選擇要匯出的模式</label>
+            <select id="wp-mode" onchange="buildWarRoomPrompt(); saveState();">
+              <option value="four_thinkers">步驟三：四類思考者壓力測試（審查「現價該不該買」）</option>
+              <option value="weekly_check">指令⑨：每週五收盤戰情巡檢（檢查觸發買進/停損/停利）</option>
+              <option value="final_presentation">第 18 週：期末 10 分鐘投資簡報大綱（自動彙整 2026 Q3 財報與雷點）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>2. 自動生成的結構化《台達電戰情表／簡報大綱》</span>
+            <button class="copy-btn" onclick="copyText('war-room-output', this)">📋 一鍵複製內容</button>
+          </div>
+          <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:8px;">系統已自動抓取即時股價、2026 Q3 財報估值區間、壓力測試與進場三道門狀態：</p>
+          <div class="prompt-body" id="war-room-output" style="min-height: 330px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁五：四步驟架構與四類思考審查 + 知識庫分身建置器 -->
+    <section id="tab-steps" class="tab-panel">
+      <div class="section-header">
+        <h2>AI 基本面研究四步驟、知識庫分身建置與四類思考審查</h2>
+        <p>完整實踐教學指南的核心方法論：從提問拆解、建立私有財報庫到多視角審查</p>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:24px;">
+        <div class="card">
+          <span class="badge badge-walnut">步驟一</span>
+          <h3 style="margin:8px 0; font-size:16px;">問對問題</h3>
+          <p style="font-size:13px; color:var(--text-secondary);">將模糊的「台達電會漲嗎？」拆解為<strong>目標</strong>（判斷獲利體質）、<strong>限制</strong>（只用近三年公開財報）與<strong>障礙</strong>（區分本業與業外），並強制要求標註不確定數字。</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-walnut">步驟二</span>
+          <h3 style="margin:8px 0; font-size:16px;">打造 AI 專業分身</h3>
+          <p style="font-size:13px; color:var(--text-secondary);">從 MOPS 下載台達電近三年年報與財報，摘要各章並將年報中的「四大事業營收結構圖」轉為文字，建立專屬知識庫，杜絕 AI 幻覺與舊資料。</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-walnut">步驟三</span>
+          <h3 style="margin:8px 0; font-size:16px;">戰情表多角度壓力測試</h3>
+          <p style="font-size:13px; color:var(--text-secondary);">貼上戰情表與現價，讓 AI 同時扮演<strong>批判、創意、溝通、互動</strong>四種思考者，區分「致命質疑」與「過度擔心」。</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-walnut">步驟四</span>
+          <h3 style="margin:8px 0; font-size:16px;">互動學習與質詢 Skill</h3>
+          <p style="font-size:13px; color:var(--text-secondary);">將挑剔的機構投資人寫成系統化 Skill，針對估值假設、競爭對手威脅與停損紀律進行高強度一對一質詢。</p>
+        </div>
+      </div>
+
+      <!-- 步驟二「打造 AI 專業分身」知識庫生成器 -->
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-title">
+          <span>🧠 步驟二實戰：打造「台達電 AI 專業分身」知識庫指令生成器（第 5～6 週）</span>
+          <button class="copy-btn" onclick="copyText('kb-output', this)">📋 複製知識庫指令</button>
+        </div>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">貼上你從公開資訊觀測站 (MOPS) 下載的年報摘要、法說會重點或圖表文字轉譯，系統會自動加上「僅依提供資料回答」的防幻覺邊界：</p>
+        <div class="grid-2">
+          <div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label>知識庫建立重點（第 5～6 週任務）</label>
+              <select id="kb-focus" onchange="buildKbPrompt()">
+                <option value="年報章節摘要與四大事業營收結構">年報章節摘要與四大事業營收結構</option>
+                <option value="近三年損益表／現金流量表關鍵數字建檔">近三年損益表／現金流量表關鍵數字建檔</option>
+                <option value="客戶集中度與全球產能（台/泰/印/歐美）轉譯">客戶集中度與全球產能（台/泰/印/歐美）轉譯</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>貼上你的 MOPS 財報／法說會原始資料</label>
+              <textarea id="kb-raw" rows="6" oninput="buildKbPrompt()" placeholder="例如：電源及零組件佔比 52%、基礎設施 24%、交通 12%、自動化 12%；最新一季毛利率 32.1%，研發費用佔營收 8.5%..."></textarea>
+            </div>
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:600; color:var(--text-secondary); margin-bottom:5px;">生成的 AI 專業分身系統指令（可直接貼給 AI）</label>
+            <div class="prompt-body" id="kb-output" style="margin-top:0; min-height:175px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="font-size:18px; margin-bottom:14px; color:var(--text-primary);">步驟三實戰：四類思考者審查台達電「現價該不該買？」</h3>
+      <div class="grid-2">
+        <div class="card thinker-card">
+          <div class="card-title">🔍 1. 批判型思考者（找出漏洞與致命雷點）</div>
+          <p style="font-size:13.5px; color:var(--text-primary); margin-bottom:10px;"><strong>核心質疑：</strong>市場已提前反映 AI 伺服器電源與液冷散熱的樂觀預期，若 CSP 廠自研電源規格或資本支出放緩，高本益比將面臨下修風險；此外車用電子 (EV) 成長動能不如預期，恐拖累整體營收增速。</p>
+          <span class="badge badge-terracotta">致命質疑判定：估值過熱時追高，缺乏安全邊際</span>
+        </div>
+        <div class="card thinker-card creative">
+          <div class="card-title">💡 2. 創意型思考者（尋找被低估的第二曲線）</div>
+          <p style="font-size:13.5px; color:var(--text-primary); margin-bottom:10px;"><strong>核心洞見：</strong>台達電不只是「零件供應商」，而是能提供「電網到晶片 (Grid-to-Chip)」完整微電網 + 儲能 + 液冷系統的基礎設施整合商，單一 AI 機櫃的價值含量 (Content Value) 正呈倍數成長。</p>
+          <span class="badge badge-plum">超額報酬來源：系統級整合帶動毛利天花板上移</span>
+        </div>
+        <div class="card thinker-card comm">
+          <div class="card-title">🗣️ 3. 溝通型思考者（用大白話向團隊說明邏輯）</div>
+          <p style="font-size:13.5px; color:var(--text-primary); margin-bottom:10px;"><strong>白話總結：</strong>「台達電就像是 AI 時代的『電力心臟與散熱管家』。不管最後哪一家 AI 晶片贏，資料中心都必須買它的電源跟冷卻系統。公司體質極好，唯一的缺點是好公司通常不便宜，必須等回檔到合理本益比再分批買。」</p>
+          <span class="badge badge-olive">過度擔心判定：短期 EV 逆風不影響長期電力剛需</span>
+        </div>
+        <div class="card thinker-card inter">
+          <div class="card-title">🤝 4. 互動型思考者（行動與進出場條件設定）</div>
+          <p style="font-size:13.5px; color:var(--text-primary); margin-bottom:10px;"><strong>執行對策：</strong>不猜測最高點或最低點。設定「進場三道門」：1) 季報毛利率守穩 31% 以上；2) 股價回測歷史中位 PE 區間；3) 採 1/3 × 3 分批進場，跌破關鍵支撐或基本面惡化即執行停損。</p>
+          <span class="badge badge-ochre">行動準則：用紀律取代情緒預測</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁六：12 道 AI 財報體檢指令庫 & 新聞矛盾分析器 -->
+    <section id="tab-prompts" class="tab-panel">
+      <div class="section-header">
+        <h2>台達電 (2308) 專屬 12 道 AI 財報體檢指令庫</h2>
+        <p>內建「角色 ＋ 資料範圍 ＋ 判斷標準 ＋ 結論分類 ＋ 不確定性標註」四要素，點擊即可一鍵複製使用</p>
+      </div>
+
+      <div class="alert-box">
+        ⚠️ <strong>AI 使用三戒（第 14 週核心紀律）：</strong> 一戒問明牌（不問明天會不會漲）、二戒不查證（所有數字須核對公開資訊觀測站）、三戒讓 AI 決定（AI 負責整理與壓力測試，買賣決策由投資人自行負責）。
+      </div>
+
+      <!-- 指令⑫ 新聞情緒與財報矛盾互動組裝器 -->
+      <div class="card" style="margin-bottom:20px; border-color:var(--accent-walnut);">
+        <div class="card-title">
+          <span>📰 指令⑫ 實戰：近一月新聞情緒 × 財報矛盾分析組裝器（第 9 週）</span>
+          <button class="copy-btn" onclick="copyText('news-prompt-output', this)">📋 複製新聞矛盾指令</button>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>貼上近一個月台達電 (2308) 新聞標題與摘要</label>
+            <textarea id="news-input" rows="5" oninput="buildNewsPrompt()" placeholder="例如：&#10;1. 台達電 AI 伺服器電源訂單滿手，液冷散熱下半年放量&#10;2. 歐洲電動車需求放緩，車用事業成長承壓&#10;3. 台達電泰國擴廠資本支出創高..."></textarea>
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:600; color:var(--text-secondary); margin-bottom:5px;">自動組裝的指令⑫（含財報基準對照）</label>
+            <div class="prompt-body" id="news-prompt-output" style="margin-top:0; min-height:130px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="prompts-container"></div>
+    </section>
+
+    <!-- 分頁七：18 週課程地圖與 SOP 紅線 -->
+    <section id="tab-curriculum" class="tab-panel">
+      <div class="section-header">
+        <h2>18 週 AI 基本面投資實戰課程地圖與 SOP 紅線</h2>
+        <p>系統化訓練路徑：從看懂三張財報、同業比較到期末十分鐘投資發表會</p>
+      </div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th style="width:85px;">週次</th><th style="width:210px;">主題名稱</th><th>教學核心內容</th><th>AI 步驟與實戰指令</th></tr>
+            </thead>
+            <tbody id="curriculum-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁八：資深投資人質詢 Skill 模擬 -->
+    <section id="tab-skill" class="tab-panel">
+      <div class="section-header">
+        <h2>步驟四：資深投資人質詢 Skill 模擬器</h2>
+        <p>把挑剔的投資委員會（IC）寫成 AI Skill，在進場買進台達電前接受五道靈魂拷問</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">📋 可直接複製使用的「資深投資人質詢 Skill」系統提示詞</div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">將以下內容貼給 AI，即可啟動一對一投資答辯模式：</p>
+          <div class="prompt-body" id="skill-prompt-text">你現在是一位擁有 20 年台股與全球科技硬體研究經驗的「資深機構投資人（基金經理人）」，風格嚴謹、數據導向、不聽空泛故事。
+
+【任務目標】
+針對我提出的「台達電 (2308) 投資提案」進行 5 回合高強度質詢，每次只問 1 個最尖銳的問題，等我回答後再評估我的論點是否站得住腳，並追問下一題。
+
+【質詢維度】
+1. 商業本質與成長來源：AI 伺服器電源與液冷的真實營收貢獻度？是否足以抵銷電動車(EV)與消費性電子的放緩？
+2. 護城河驗證：面對光寶科、Vertiv 等競爭對手，台達電憑什麼維持 30% 以上毛利率？
+3. 現金流與資本支出：近年龐大的全球擴廠資本支出，何時能轉化為自由現金流？
+4. 估值與安全邊際：目前本益比處於歷史哪個區間？若未來兩季 EPS 不如預期，下檔風險有幾%？
+5. 出場紀律：進場後發生什麼具體財報訊號（三條紅線），你會毫不猶豫認賠殺出？
+
+【回答規則】
+- 嚴禁直接幫我做買賣決定。
+- 若我的回答缺乏財報數字支撐，請直接指出「論據不足」並要求補充。
+- 5 題結束後，請給出一份《投資提案審查評分表》（滿分 100 分）與最大盲點提醒。</div>
+          <button class="copy-btn" style="margin-top:12px;" onclick="copyText('skill-prompt-text', this)">📋 複製資深投資人 Skill 指令</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🎯 互動模擬演練：回答投資人質詢</div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">選擇一題質詢題目，試著寫下你的投資邏輯，系統將依 SOP 檢核你的回答完整度：</p>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>選擇質詢關卡</label>
+            <select id="sim-question" onchange="updateSimHint()">
+              <option value="0">第 1 關：AI 電源成長能否抵銷 EV 放緩？</option>
+              <option value="1">第 2 關：現價本益比是否已透支未來兩年成長？</option>
+              <option value="2">第 3 關：買進後跌破 15% 或毛利率下滑，你的停損紅線是什麼？</option>
+            </select>
+          </div>
+          <div id="sim-hint" style="background:#F5EFE6; border:1px solid #DECDB4; padding:10px 12px; border-radius:6px; font-size:12.5px; color:#6B441E; margin-bottom:12px;">
+            💡 質詢提示：請結合台達電四大事業比重（電源 52%、基礎設施 24%、交通 12%）與毛利率變化作答。
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>你的投資答辯（建議包含數據、資料來源與風險控管）</label>
+            <textarea id="sim-answer" rows="5" placeholder="例如：根據台達電近三年財報，電源及零組件佔比逾50%，AI高瓦數電源毛利率高於公司平均..."></textarea>
+          </div>
+          <button class="btn-primary" onclick="evaluateSimAnswer()">提交答辯並進行邏輯檢核</button>
+          <div id="sim-feedback" style="margin-top:14px; font-size:13px;"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+// 本機儲存鍵值與需自動記憶的欄位 ID（升級為 v2 以載入 2026 Q3 精確財報基準）
+const STORAGE_KEY = 'delta_research_state_v2';
+const PERSIST_IDS = [
+  'calc-eps', 'pe-low', 'pe-mid', 'pe-high', 'total-budget',
+  'fcf-annual', 'fcf-shares', 'fcf-growth', 'fcf-mos',
+  'st-rev', 'st-gm', 'st-opex', 'st-cash',
+  'wp-lots', 'wp-cost', 'wp-stop', 'wp-target', 'wp-mode',
+  'gate-1', 'gate-2', 'gate-3'
+];
+
+// 儲存使用者調整的參數至 localStorage
+function saveState() {
+  try {
+    const state = {};
+    PERSIST_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      state[id] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+// 載入已儲存的參數
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const state = JSON.parse(raw);
+    PERSIST_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el || state[id] === undefined) return;
+      if (el.type === 'checkbox') el.checked = !!state[id];
+      else el.value = state[id];
+    });
+  } catch (e) {}
+}
+
+// 切換左側分頁面板
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+// 串接 Anue 鉅亨網即時股價（支援直連與 CORS Proxy 備援，離線時切換至參考價模式）
+async function fetchLiveStock() {
+  const statusEl = document.getElementById('quote-status');
+  statusEl.innerHTML = '<span class="status-dot" style="background:#B47B2B;"></span>連線鉅亨網更新中...';
+  const symbols = 'TWS:2308:STOCK,TWS:1519:STOCK,TWS:1513:STOCK,TWS:2301:STOCK';
+  const cnyesUrl = `https://ws.api.cnyes.com/ws/api/v1/quote/quotes/${symbols}?column=A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z`;
+  const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(cnyesUrl)}`;
+
+  try {
+    let data = null;
+    try {
+      const directRes = await fetch(cnyesUrl);
+      if (directRes.ok) data = await directRes.json();
+    } catch (e) {}
+    if (!data || !data.data) {
+      const proxyRes = await fetch(proxyUrl);
+      if (!proxyRes.ok) throw new Error('Proxy network error');
+      data = await proxyRes.json();
+    }
+    if (data && Array.isArray(data.data) && data.data.length > 0) {
+      data.data.forEach(item => {
+        const rawSym = item['0'] || item.symbol || '';
+        const code = rawSym.split(':')[1] || '';
+        const yesterday = parseFloat(item['21']) || 0;
+        const current = parseFloat(item['6']) || yesterday;
+        const diff = item['11'] !== undefined ? parseFloat(item['11']) : (current - yesterday);
+        const pct = item['56'] !== undefined ? parseFloat(item['56']) : (yesterday > 0 ? (diff / yesterday) * 100 : 0);
+        const open = parseFloat(item['19']) || current;
+        const high = parseFloat(item['12']) || current;
+        const low = parseFloat(item['13']) || current;
+        const vol = parseInt(item['800001'] || item['8'] || '0', 10);
+        const sign = diff > 0 ? '+' : '';
+        const cls = diff > 0 ? 'up' : (diff < 0 ? 'down' : 'flat');
+        const bgCls = diff > 0 ? 'up-bg' : (diff < 0 ? 'down-bg' : '');
+
+        if (code === '2308') {
+          document.getElementById('live-price').textContent = current.toFixed(1);
+          document.getElementById('live-price').className = 'price-val ' + cls;
+          const chgEl = document.getElementById('live-change');
+          chgEl.textContent = `${sign}${diff.toFixed(1)} (${sign}${pct.toFixed(2)}%)`;
+          chgEl.className = 'price-chg ' + bgCls;
+          document.getElementById('live-open').textContent = open.toFixed(1);
+          document.getElementById('live-high').textContent = high.toFixed(1);
+          document.getElementById('live-low').textContent = low.toFixed(1);
+          document.getElementById('live-vol').textContent = vol.toLocaleString();
+          document.getElementById('calc-price').value = current.toFixed(1);
+          runValuation();
+          buildWarRoomPrompt();
+        }
+        const miniEl = document.getElementById('mini-' + code);
+        if (miniEl) {
+          miniEl.innerHTML = `<span class="${cls}">${current.toFixed(1)}</span> <span style="font-size:12px;" class="${cls}">(${sign}${pct.toFixed(2)}%)</span>`;
+        }
+      });
+      const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+      statusEl.innerHTML = `<span class="status-dot"></span>鉅亨網即時連線 (${nowStr})`;
+      document.getElementById('peer-update-time').textContent = `Anue 鉅亨網報價同步時間：${nowStr}`;
+      return;
+    }
+    throw new Error('Empty cnyes data');
+  } catch (err) {
+    statusEl.innerHTML = `<span class="status-dot" style="background:#B47B2B;"></span>離線參考模式 (<a href="https://www.cnyes.com/twstock/2308" target="_blank" rel="noopener noreferrer" style="color:#8B5A2B; font-weight:700;">鉅亨網查看</a>)`;
+    document.getElementById('live-price').textContent = '940.0';
+    document.getElementById('live-price').className = 'price-val down';
+    document.getElementById('live-change').textContent = '-15.0 (-1.57%)';
+    document.getElementById('live-change').className = 'price-chg down-bg';
+    document.getElementById('live-open').textContent = '950.0';
+    document.getElementById('live-high').textContent = '955.0';
+    document.getElementById('live-low').textContent = '935.0';
+    document.getElementById('live-vol').textContent = '9,850';
+    document.getElementById('calc-price').value = '940.0';
+    runValuation();
+    buildWarRoomPrompt();
+    document.getElementById('mini-2308').innerHTML = '<span class="down">940.0 (-1.57%)</span>';
+    document.getElementById('mini-1519').innerHTML = '<span class="up">615.0 (+2.16%)</span>';
+    document.getElementById('mini-1513').innerHTML = '<span class="down">164.5 (-0.60%)</span>';
+    document.getElementById('mini-2301').innerHTML = '<span class="up">108.5 (+0.93%)</span>';
+    document.getElementById('peer-update-time').textContent = '目前顯示參考價（開盤連線時自動同步鉅亨網報價）';
+  }
+}
+
+// 計算本益比歷史區間與 1/3 × 3 分批進場價位
+function runValuation() {
+  const eps = parseFloat(document.getElementById('calc-eps').value) || 1;
+  const price = parseFloat(document.getElementById('calc-price').value) || 0;
+  const peLow = parseFloat(document.getElementById('pe-low').value) || 18;
+  const peMid = parseFloat(document.getElementById('pe-mid').value) || 24;
+  const peHigh = parseFloat(document.getElementById('pe-high').value) || 30;
+  const budget = parseFloat(document.getElementById('total-budget').value) || 300000;
+
+  const forwardPe = price / eps;
+  const lowPrice = eps * peLow;
+  const midPrice = eps * peMid;
+  const highPrice = eps * peHigh;
+
+  document.getElementById('res-pe').textContent = forwardPe.toFixed(1) + ' 倍';
+  document.getElementById('val-low').textContent = lowPrice.toFixed(0) + ' 元';
+  document.getElementById('val-mid').textContent = midPrice.toFixed(0) + ' 元';
+  document.getElementById('val-high').textContent = highPrice.toFixed(0) + ' 元';
+
+  const zoneEl = document.getElementById('res-zone');
+  if (price <= lowPrice) {
+    zoneEl.textContent = '偏便宜（具高安全邊際）';
+    zoneEl.className = 'badge badge-olive';
+  } else if (price <= midPrice) {
+    zoneEl.textContent = '合理偏低（可分批佈局區）';
+    zoneEl.className = 'badge badge-walnut';
+  } else if (price <= highPrice) {
+    zoneEl.textContent = '合理偏貴（宜等待拉回）';
+    zoneEl.className = 'badge badge-ochre';
+  } else {
+    zoneEl.textContent = '高估警戒（嚴禁追高）';
+    zoneEl.className = 'badge badge-terracotta';
+  }
+
+  const unitAmt = Math.round(budget / 3);
+  const b1 = midPrice.toFixed(0);
+  const b2 = ((midPrice + lowPrice) / 2).toFixed(0);
+  const b3 = lowPrice.toFixed(0);
+
+  document.getElementById('batch-tbody').innerHTML = `
+    <tr><td><strong>第一筆 (1/3)</strong></td><td>回測合理中位 PE (${peMid}x) 且季報毛利率守穩</td><td style="color:var(--accent-walnut); font-weight:700;">≤ ${b1} 元</td><td>${unitAmt.toLocaleString()} 元</td></tr>
+    <tr><td><strong>第二筆 (1/3)</strong></td><td>大盤系統性修正，回測中低檔 PE (${((peMid+peLow)/2).toFixed(0)}x)</td><td style="color:var(--accent-olive); font-weight:700;">≤ ${b2} 元</td><td>${unitAmt.toLocaleString()} 元</td></tr>
+    <tr><td><strong>第三筆 (1/3)</strong></td><td>極端恐慌殺盤觸及歷史低檔 PE (${peLow}x) 黃金買點</td><td style="color:var(--accent-ochre); font-weight:700;">≤ ${b3} 元</td><td>${(budget - unitAmt * 2).toLocaleString()} 元</td></tr>
+  `;
+  runFcfValuation();
+  buildWarRoomPrompt();
+}
+
+// 計算簡化自由現金流 (FCF) 折現內在價值並與目前市價比較
+function runFcfValuation() {
+  const fcfTotal = parseFloat(document.getElementById('fcf-annual').value) || 0;
+  const shares = parseFloat(document.getElementById('fcf-shares').value) || 25.98;
+  const g = (parseFloat(document.getElementById('fcf-growth').value) || 0) / 100;
+  const mos = (parseFloat(document.getElementById('fcf-mos').value) || 0) / 100;
+  const price = parseFloat(document.getElementById('calc-price')?.value) || 940;
+
+  const fcfPerShare = shares > 0 ? (fcfTotal / shares) : 0;
+  const nextFcfPerShare = fcfPerShare * (1 + g);
+
+  document.getElementById('fcf-per-share').textContent = fcfPerShare.toFixed(2) + ' 元';
+  const val8El = document.getElementById('fcf-val-8');
+  const val10El = document.getElementById('fcf-val-10');
+  const targetEl = document.getElementById('fcf-buy-target');
+  const compareEl = document.getElementById('fcf-price-compare');
+
+  if (0.08 <= g) {
+    val8El.textContent = '成長率 g 需小於 8%';
+    targetEl.textContent = '請調降永續成長率 g';
+    if (compareEl) compareEl.textContent = '參數異常';
+  } else {
+    const val8 = nextFcfPerShare / (0.08 - g);
+    const buyTarget = val8 * (1 - mos);
+    val8El.textContent = val8.toFixed(0) + ' 元';
+    targetEl.textContent = buyTarget.toFixed(0) + ' 元以下';
+    if (compareEl) {
+      if (price <= buyTarget) {
+        compareEl.textContent = `現價 ${price} 元 ≤ 打折買點（低估）`;
+        compareEl.className = 'badge badge-olive';
+      } else if (price <= val8) {
+        compareEl.textContent = `現價 ${price} 元 位於 8% 合理價值內`;
+        compareEl.className = 'badge badge-walnut';
+      } else {
+        compareEl.textContent = `現價 ${price} 元 高於保守 FCF 估值（已反映高成長）`;
+        compareEl.className = 'badge badge-ochre';
+      }
+    }
+  }
+  if (0.10 <= g) {
+    val10El.textContent = '成長率 g 需小於 10%';
+  } else {
+    const val10 = nextFcfPerShare / (0.10 - g);
+    val10El.textContent = val10.toFixed(0) + ' 元';
+  }
+  buildWarRoomPrompt();
+}
+
+// 執行營收 -20% 壓力測試
+function runStressTest() {
+  const rev = parseFloat(document.getElementById('st-rev').value) || 0;
+  const gm = (parseFloat(document.getElementById('st-gm').value) || 0) / 100;
+  const opex = parseFloat(document.getElementById('st-opex').value) || 0;
+  const cash = parseFloat(document.getElementById('st-cash').value) || 0;
+
+  const baseOp = rev * gm - opex;
+  const shockRev = rev * 0.8;
+  const shockGm = Math.max(0, gm - 0.03);
+  const shockOp = shockRev * shockGm - opex;
+  const monthlyOpex = opex / 12;
+  const runway = monthlyOpex > 0 ? (cash / monthlyOpex) : 0;
+
+  document.getElementById('st-base-op').textContent = baseOp.toFixed(1) + ' 億元';
+  const shockEl = document.getElementById('st-shock-op');
+  shockEl.textContent = shockOp.toFixed(1) + ' 億元';
+  shockEl.style.color = shockOp > 0 ? '#5C6B50' : '#B85D3B';
+  document.getElementById('st-runway').textContent = runway.toFixed(1) + ' 個月';
+
+  const verdict = document.getElementById('st-verdict');
+  if (shockOp > 0) {
+    verdict.innerHTML = `✅ <strong>壓力測試過關：</strong>即便營收暴跌 20% 且毛利率萎縮 3 個百分點，台達電本業仍能維持 <strong>${shockOp.toFixed(1)} 億元</strong>正營業利益，且帳上現金足以支應 ${runway.toFixed(1)} 個月固定營運費用，無資金斷鏈風險。`;
+  } else {
+    verdict.innerHTML = `⚠️ <strong>警戒提示：</strong>在營收驟減 20% 極端假設下，本業將轉為虧損 ${Math.abs(shockOp).toFixed(1)} 億元，需動用帳上現金支應（可撐 ${runway.toFixed(1)} 個月），應密切追蹤研發與管銷費用控管能力。`;
+  }
+  buildWarRoomPrompt();
+}
+
+// 動態組裝戰情表與期末簡報大綱輸出
+function buildWarRoomPrompt() {
+  const price = document.getElementById('calc-price')?.value || '940';
+  const eps = document.getElementById('calc-eps')?.value || '38.16';
+  const lots = document.getElementById('wp-lots')?.value || '0';
+  const cost = document.getElementById('wp-cost')?.value || '0';
+  const stop = document.getElementById('wp-stop')?.value || '830';
+  const target = document.getElementById('wp-target')?.value || '1145';
+  const g1Checked = !!document.getElementById('gate-1')?.checked;
+  const g2Checked = !!document.getElementById('gate-2')?.checked;
+  const g3Checked = !!document.getElementById('gate-3')?.checked;
+  const g1 = g1Checked ? '✅ 已通過' : '⬜ 未通過';
+  const g2 = g2Checked ? '✅ 已通過' : '⬜ 未通過';
+  const g3 = g3Checked ? '✅ 已通過' : '⬜ 未通過';
+  const mode = document.getElementById('wp-mode')?.value || 'four_thinkers';
+
+  const valLow = document.getElementById('val-low')?.textContent || '--';
+  const valMid = document.getElementById('val-mid')?.textContent || '--';
+  const valHigh = document.getElementById('val-high')?.textContent || '--';
+  const fcfBuy = document.getElementById('fcf-buy-target')?.textContent || '--';
+  const shockOp = document.getElementById('st-shock-op')?.textContent || '--';
+  const runway = document.getElementById('st-runway')?.textContent || '--';
+
+  const allGatesPassed = g1Checked && g2Checked && g3Checked;
+  const decisionSummary = allGatesPassed
+    ? '✅ 進場三道門全數通過：可執行第 1 批 (1/3) 進場佈局'
+    : `⏳ 觀望等待中：${!g2Checked ? '第二道門（估值門）尚未通過，目前 PE 高於 24 倍中位數，' : ''}嚴守紀律「本週無動作」，耐心等待回測 ${valMid} 再出手`;
+
+  const bannerEl = document.getElementById('gate-decision-banner');
+  if (bannerEl) {
+    bannerEl.innerHTML = `🎯 <strong>戰情表即時紀律判定：</strong>${decisionSummary}`;
+    bannerEl.style.borderLeftColor = allGatesPassed ? '#5C6B50' : '#B47B2B';
+    bannerEl.style.background = allGatesPassed ? '#E5ECE0' : '#FAF2E1';
+    bannerEl.style.color = allGatesPassed ? '#2E4025' : '#6B4714';
+  }
+
+  const tableBlock = `【我的台達電 (2308) 投資戰情表｜2026 Q3 MOPS 財報基準】
+- 目前市價：${price} 元（2026 預估 EPS：${eps} 元，隱含 PE：${(parseFloat(price)/parseFloat(eps||1)).toFixed(1)} 倍）
+- 目前持股：${lots} 張（平均成本：${cost} 元）
+- 停損紅線價：${stop} 元 ｜ 停利減碼價：${target} 元
+- 進場三道門檢核：
+  1. 基本面門（2026 Q3 毛利率 34.08% > 31% 且 FCF 為正）：${g1}
+  2. 估值門（回測中位 PE 24x 約 ${valMid} 具備安全邊際）：${g2}
+  3. 資金紀律門（1/3×3分批且總曝險≤25%）：${g3}
+- 系統紀律判定：${decisionSummary}`;
+
+  let taskBlock = '';
+  if (mode === 'four_thinkers') {
+    taskBlock = `【步驟三任務：四類思考者多角度壓力測試】
+請同時扮演「批判型、創意型、溝通型、互動型」四種思考者，針對我的戰情表審查「現價 ${price} 元該不該買？」：
+1. 批判型：找出我目前提案中最致命的盲點與估值/基本面雷點。
+2. 創意型：指出市場可能忽略的台達電結構性成長機會（如 HVDC、液冷散熱）。
+3. 溝通型：用一段大白話總結這筆交易的核心邏輯。
+4. 互動型：檢查我的「進場三道門」與停損停利設定是否合理。
+【強制要求】最後必須明確條列「哪些質疑是致命的（必須停手）」、「哪些是過度擔心的（可忽略雜訊）」，並標註你不確定的假設。`;
+  } else if (mode === 'weekly_check') {
+    taskBlock = `【指令⑨任務：每週戰情巡檢】
+請根據上方戰情表與最新收盤價 ${price} 元，逐條核對：
+1. 是否已同時通過「進場三道門」並觸發分批買進價位（第一批 ≤ ${valMid}）？
+2. 是否跌破停損紅線 ${stop} 元或觸及停利價 ${target} 元？
+【結論格式】請直接給出「台達電 (2308) ＋ 具體執行動作」或「本週無動作」，嚴禁模稜兩可。`;
+  } else {
+    taskBlock = `【第 18 週：期末 10 分鐘投資發表會簡報大綱（2026 Q3 MOPS 實測版）】
+1. 為什麼看「電力與重電」這個環節？
+   - AI 算力倍增帶來機櫃功耗飆升（從氣冷轉液冷、HVDC 高壓直流），電力是 AI 時代不可繞過的剛性瓶頸。
+2. 為什麼首選台達電 (2308)？
+   - 依據 2026 Q3 合併財報：單季毛利率達 34.08%、營業利益率 16.55%、前三季稅後純益年增 61%（EPS 26.59 元），在「毛利率 × ROIC 四象限」穩居強護城河區，且客戶分散於全球一線 CSP 與工業客戶。
+3. 合理價帶與安全邊際（依據 2026 Q3 財報試算）：
+   - 本益比歷史區間（預估全年 EPS ${eps} 元）：低檔 ${valLow} ／ 合理中位 ${valMid} ／ 高檔警戒 ${valHigh}
+   - 近四季累計 FCF 626.3 億元（g=2.5% 保守折現 8% 打折買點）：${fcfBuy}
+   - 目前策略紀律：${decisionSummary}；進場後嚴守停損紅線 ${stop} 元。
+4. 最大雷點與壓力測試結果：
+   - 模擬營收 -20% 且毛利降 3% 下，本業營業利益仍為 ${shockOp}，帳上現金 2,090 億元可支應 ${runway}；最大風險為 CSP 資本支出遞延或 EV 需求持續疲弱。`;
+  }
+
+  const outEl = document.getElementById('war-room-output');
+  if (outEl) outEl.textContent = `${tableBlock}\n\n${taskBlock}`;
+}
+
+// 動態組裝步驟二「AI 專業分身」知識庫指令
+function buildKbPrompt() {
+  const focus = document.getElementById('kb-focus')?.value || '年報章節摘要與四大事業營收結構';
+  const raw = document.getElementById('kb-raw')?.value.trim() || '（請於左側貼上你從 MOPS 下載的台達電年報／法說會數據）';
+  const out = `【角色】你是我的「台達電 (2308) 專屬財報知識庫分身」。
+【嚴格邊界】你只能根據下方我提供的 MOPS 官方財報與法說會資料回答，嚴禁自行上網搜尋或編造未提供的數字；若資料中缺乏某項數據，請直接標註「資料缺漏／不確定」。
+
+【本次建檔任務】${focus}
+請幫我將以下原始資料整理為結構化「個股財報知識庫摘要」與 5 個關鍵字標籤：
+
+【我提供的原始資料】
+${raw}`;
+  const el = document.getElementById('kb-output');
+  if (el) el.textContent = out;
+}
+
+// 動態組裝指令⑫「新聞情緒 × 財報矛盾分析」
+function buildNewsPrompt() {
+  const news = document.getElementById('news-input')?.value.trim() || '（請於左側貼上近一個月台達電新聞標題與摘要）';
+  const out = `【角色】你是擅長識破市場雜訊的逆向思考分析師。
+【財報基準對照】台達電 (2308) 目前核心體質基準：毛利率約 32%、電源及零組件佔比 ~52%、基礎設施 ~24%、交通(EV) ~12%。
+【分析任務】
+1. 將下方每則新聞判定為「正面／負面／中性」並用一句話說明理由。
+2. 統計三種情緒的新聞比例。
+3. 核心任務：找出「新聞情緒與財報數字矛盾的地方」（例如：新聞大肆報導某新業務爆單，但財報該部門營收或毛利率卻未見起色）。
+【結論格式】輸出「情緒比例統計 ＋ 財報矛盾清單」。
+
+【近一個月新聞內容】
+${news}`;
+  const el = document.getElementById('news-prompt-output');
+  if (el) el.textContent = out;
+}
+
+// 12 道 AI 財報體檢指令庫資料
+const promptsData = [
+  { id: '①', title: '獲利體質檢查', q: '會不會賺、好不好賺？', badge: '穩定／警戒／惡化',
+    text: `【角色】你是專精科技硬體與電力能源產業的資深財報分析師。\n【資料範圍】僅根據我提供的台達電 (2308) 近三年合併財報與法說會簡報回答，嚴禁引用外部未經證實的網路傳聞。\n【分析任務】\n1. 檢查近三年營業利益是否連續為正，並計算年增率。\n2. 追蹤毛利率與營業利益率趨勢（特別觀察 AI 電源與散熱產品占比提升是否帶動毛利率走揚）。\n3. 拆解稅前淨利結構，計算「營業利益 vs 業外損益」占比，確認獲利是否來自本業。\n【結論分類】請在開頭明確給出「穩定／警戒／惡化」三選一結論，並在最後標註哪些數字你無法從資料中確定。` },
+  { id: '②', title: '現金流健康檢查', q: '錢有沒有真的進來？', badge: '健康／警戒／高風險',
+    text: `【角色】你是注重現金流品質的價值投資分析師。\n【資料範圍】僅根據台達電 (2308) 近三年現金流量表回答。\n【分析任務】\n1. 比較近三年「營業活動現金流量 (OCF)」與「稅後淨利」的比率（淨利含金量是否大於 80%）。\n2. 檢視公司擴廠資金來源是靠本業現金流還是舉債/增資補血。\n3. 計算自由現金流 (FCF = 營業現金流 - 資本支出) 正負值。\n4. 壓力情境：若未來一年營業現金流減少 30%，帳上現金加計剩餘 OCF 能否支應既定資本支出與股利？\n【結論分類】給出「健康／警戒／高風險」結論，並標註不確定的數字。` },
+  { id: '③', title: '負債與償債檢查', q: '債會不會壓死人？', badge: '安全／警戒／高風險',
+    text: `【角色】你是銀行企業金融授信審查官。\n【資料範圍】僅根據台達電 (2308) 近三年資產負債表與附註回答。\n【分析任務】\n1. 追蹤負債比率趨勢，並區分「無息營運負債（應付帳款）」與「有息金融負債（長短期借款、公司債）」。\n2. 計算流動比率與速動比率。\n3. 評估營業現金流能否輕鬆覆蓋利息費用與一年內到期長債。\n4. 指出若全球銀行緊縮授信，台達電資產負債表中最先面臨壓力的項目。\n【結論分類】給出「安全／警戒／高風險」結論，並標註不確定的數字。` },
+  { id: '④', title: '六指標檢核表', q: '基本面體質總檢', badge: '健康／警戒／高風險',
+    text: `【角色】你是機構投資研究部主管。\n【資料範圍】僅根據台達電 (2308) 近三年至五年財報數據。\n【分析任務】請製作一張《台達電六大硬指標檢核表》，逐項列出原始計算數字、達標標準與燈號：\n1. ROIC（投入資本報酬率）\n2. ROE（股東權益報酬率）\n3. 營業利益率\n4. 負債比率\n5. 自由現金流 (FCF)\n6. 營收年複合成長率 (CAGR)\n【結論分類】綜合給出「健康／警戒／高風險」總評；若資料缺乏某項原始數據，請明確標註「資料缺漏，待補充」，嚴禁自行估算編造。` },
+  { id: '⑤', title: '商業模式與護城河', q: '憑什麼長期活下去？', badge: '強／普通／脆弱',
+    text: `【角色】你是長期護城河策略分析師。\n【資料範圍】僅根據台達電 (2308) 年報「營運概況」與法說會資料。\n【分析任務】\n1. 拆解四大事業群（電源及零組件、基礎設施、交通、自動化）靠什麼賺錢。\n2. 評估前五大客戶集中度風險，以及與北美 CSP 雲端巨頭的合作深度。\n3. 結合「高毛利率 × 高 ROIC」四象限，判斷台達電具備哪幾種護城河（無形資產專利、客戶轉換成本、規模經濟、網絡效應）。\n4. 推演五年後若 AI 電源架構升級至 HVDC 高壓直流，台達電是否仍站得住？\n【結論分類】給出「強／普通／脆弱」結論，並標註不確定的假設。` },
+  { id: '⑥', title: '同業競爭力比較', q: '在族群中排第幾？', badge: '哪一家贏兩項以上',
+    text: `【角色】你是電力與電源供應鏈產業研究員。\n【資料範圍】僅根據我提供的台達電 (2308)、光寶科 (2301)、華城 (1519) 財報資料。\n【分析任務】建立《同業四指標對照表》，逐項比較：\n1. 毛利率趨勢\n2. ROIC 投入資本報酬率\n3. 營業利益率\n4. 目標市場市佔率變化趨勢（看趨勢不看單一水位）\n每一項指標都必須標註資料來源與財報年度。\n【結論分類】明確指出哪一家公司在兩項以上核心指標勝出，並標註無法直接比較的會計口徑差異。` },
+  { id: '⑦', title: '估值與進場區', q: '現在這個價格貴不貴？', badge: '偏便宜／合理／偏貴／高估',
+    text: `【角色】你是紀律嚴明的買方估值分析師。\n【資料範圍】僅根據台達電 (2308) 近五年歷史本益比區間、預估 EPS 與自由現金流數據。\n【分析任務】\n1. 列出近五年本益比的低檔、中位、高檔倍數，並乘上預估 EPS 算出三個價格帶。\n2. 執行簡化自由現金流 (FCF) 估值（分別以要求報酬率 8% 與 10% 折現推算合理市值）。\n3. 追問：若要買在「合理價以下」具備安全邊際，股價應耐心等到多少元以下？\n【結論分類】針對目前股價給出「偏便宜／合理／偏貴／高估」四選一判斷，並標註不確定的假設參數。` },
+  { id: '⑧', title: '風險與情境壓力測試', q: '最壞情況會虧多少？', badge: '白話說明雷點',
+    text: `【角色】你是風控長（CRO），專門模擬黑天鵝事件。\n【資料範圍】僅根據台達電 (2308) 最新一季資產負債表與損益表。\n【分析任務】假設未來一年發生「AI 資料中心拉貨遞延 + 電動車需求衰退」，導致台達電總營收減少 20%：\n1. 重算營業利益（區分固定費用與變動成本的影響）與營業現金流。\n2. 計算帳上現金還能支應營運多久。\n3. 推算流動比率會變成多少。\n4. 指出整間公司最大的「單一雷點」（獲利雷、現金雷或負債雷）。\n【結論分類】用投資小白也聽得懂的「白話說明」總結抗壓能力，並標註推算中不確定的成本彈性。` },
+  { id: '⑨', title: '每週戰情巡檢', q: '這週要買、賣還是觀望？', badge: '哪一檔＋動作／無動作',
+    text: `【角色】你是我的量化與基本面交易紀律助理。\n【資料範圍】根據我貼上的《台達電戰情表》、設定的進出場條件與本週五收盤價。\n【分析任務】逐條核對：\n1. 收盤價是否觸發「進場三道門」或「1/3 × 3 分批加碼價位」？\n2. 是否跌破預設的技術面/估值「停損紅線」？\n3. 是否達到「停利減碼區間」？\n【結論分類】直接給出「台達電 (2308) ＋ 具體執行動作（買進第幾批/停損/停利）」或「本週無動作」，禁止模稜兩可的建議。` },
+  { id: '⑩', title: '每季財報體檢', q: '基本面有沒有變壞？', badge: '可續抱／需觀察／建議退出',
+    text: `【角色】你是追蹤持股基本面變化的研究員。\n【資料範圍】僅根據台達電 (2308) 最新公布的單季財報與前四季數據對比。\n【分析任務】檢查三個核心變化：\n1. ROIC 趨勢是否維持在資金成本之上？\n2. 毛利率與營業利益率是否出現「連續兩季下滑」？\n3. 單季與累計自由現金流是否仍維持正值？\n【結論分類】明確給出「可續抱／需觀察／建議退出」三選一結論，並標註尚待法說會釐清的數字。` },
+  { id: '⑪', title: '一頁公司資訊摘要', q: '快速認識這家公司', badge: '一頁結構化摘要',
+    text: `【角色】你是產業研究報告編輯。\n【資料範圍】僅根據台達電 (2308) 最新年報與法說會簡報。\n【分析任務】整理出一份《台達電一頁公司摘要》，包含：\n1. 核心商業模式與四大產品線營收占比。\n2. 關鍵客戶群與全球生產基地（台灣、泰國、印度、歐美）布局。\n3. 近一年重大資本支出、併購或新產品（如液冷散熱、HVDC）里程碑。\n【格式要求】每一點後方都必須標註「資料來源頁碼與日期」，缺資料處標註不確定。` },
+  { id: '⑫', title: '新聞情緒與財報矛盾分析', q: '新聞利多是真的嗎？', badge: '情緒比例＋矛盾清單',
+    text: `【角色】你是擅長識破市場雜訊的逆向思考分析師。\n【資料範圍】僅根據我貼上的台達電 (2308) 近一個月新聞標題摘要，對照最新一季財報數字。\n【分析任務】\n1. 將每則新聞判定為「正面／負面／中性」並用一句話說明理由。\n2. 統計三種情緒的新聞比例。\n3. 核心任務：找出「新聞情緒與財報數字矛盾的地方」（例如：新聞大肆報導某新業務爆單，但財報該部門營收或毛利率卻未見起色）。\n【結論分類】輸出「情緒比例統計 ＋ 財報矛盾清單」。` }
+];
+
+function renderPrompts() {
+  const container = document.getElementById('prompts-container');
+  container.innerHTML = promptsData.map((p, idx) => `
+    <div class="prompt-card">
+      <div class="prompt-header">
+        <div>
+          <span class="prompt-num">指令 ${p.id}</span>
+          <strong style="font-size:16px;">${p.title}</strong>
+          <span style="color:var(--text-secondary); font-size:13px; margin-left:8px;">— 解決問題：${p.q}</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="badge badge-plum">結論格式：${p.badge}</span>
+          <button class="copy-btn" onclick="copyText('prompt-txt-${idx}', this)">複製指令</button>
+        </div>
+      </div>
+      <div class="prompt-body" id="prompt-txt-${idx}">${p.text}</div>
+    </div>
+  `).join('');
+}
+
+// 18 週課程地圖資料
+const curriculumData = [
+  { w: '1', t: '你買的到底是什麼', c: '股價與內在價值的差異；損益表、資產負債表、現金流量表的三個核心問題', a: '步驟一：同一個問題兩種問法；掌握「角色＋範圍＋標準＋格式」好指令四要素' },
+  { w: '2', t: '問對問題與股票資訊摘要', c: '目標／限制／障礙三要素；檢查 AI 答案的三句話；電力與重電供應鏈導覽', a: '步驟一：改寫「台達電會漲嗎」；執行指令⑪ 一頁公司摘要；認領供應鏈環節' },
+  { w: '3', t: '會不會賺、好不好賺', c: '毛利率、營業利益率、業外損益比重；拆解本業獲利含金量', a: '執行指令① 獲利體質檢查（判讀台達電 AI 電源產品組合優化）' },
+  { w: '4', t: '錢有沒有真的進來', c: '營業、投資、融資三種現金流；自由現金流 (FCF)；帳上現金能撐多久', a: '執行指令② 現金流健康檢查與 OCF 減少 30% 壓力情境' },
+  { w: '5', t: '打造 AI 專業分身（一）', c: '認識 AI 三大硬限制（幻覺、資料過時、算數不穩）；MOPS 下載台達電財報', a: '步驟二：建立台達電專屬財報知識庫，設定「僅依提供資料回答」邊界' },
+  { w: '6', t: '打造 AI 專業分身（二）', c: '年報視覺圖表轉譯：四大事業營收結構圖、全球產能分布與客戶集中度', a: '步驟二：將年報圖表結構化轉為文字摘要納入知識庫' },
+  { w: '7', t: '債會不會壓死人', c: '負債比、流動比率、有息負債結構；六個基本面硬指標篩子', a: '執行指令③ 負債檢查；指令④ 六指標檢核表' },
+  { w: '8', t: '憑什麼長期活下去', c: '五種經濟護城河；毛利率 × ROIC 四象限；ROIC 與資金成本 WACC 比較', a: '執行指令⑤ 商業模式與護城河分析' },
+  { w: '9', t: '同業比較與新聞情緒分析', c: '同業四指標對照法（台達電 vs 光寶科 vs 華城）；市佔率看趨勢不看水位；新聞情緒與財報數字的對照', a: '執行指令⑥ 同業競爭力比較；指令⑫ 新聞情緒與財報矛盾清單' },
+  { w: '10', t: '多角度思考', c: '批判、創意、溝通、互動四類思考習慣；避免「手上只有鐵鎚看什麼都像釘子」', a: '步驟三：分析「電力與重電環節中哪一家最值得買」' },
+  { w: '11', t: '現在這個價格貴不貴', c: '近五年本益比歷史區間（低/中/高檔）；簡化自由現金流折現估值 (8% / 10%)', a: '執行指令⑦ 估值與進場區試算' },
+  { w: '12', t: '壓力測試', c: '識別獲利雷、現金雷、負債雷；模擬營收驟減 -20% 的損益與現金衝擊', a: '執行指令⑧ 風險與情境分析；多角度審查「現價該不該買」' },
+  { w: '13', t: '從分析到行動', c: '投資 SOP 五步；進場三道門檢核；1/3 × 3 分批加碼資金控管', a: '步驟四：長提示詞練習；建立台達電戰情表並啟動每週巡檢' },
+  { w: '14', t: '出場規則與 AI 使用三戒', c: '三條出場紅線；破解越跌越買與停損的矛盾；一戒問明牌、二戒不查證、三戒讓 AI 決定', a: '執行指令⑨ 每週巡檢與指令⑩ 每季體檢' },
+  { w: '15-17', t: 'AI 角色扮演質詢', c: '將資深機構投資人寫成系統化 Skill，針對估值盲點與產業風險進行多輪答辯', a: '步驟四：執行資深投資人質詢 Skill 模擬修正投資報告' },
+  { w: '18', t: '期末發表會', c: '小組十分鐘簡報：電力與重電環節價值、為何選台達電、合理價帶與最大雷點', a: '整合 12 道指令與實戰戰情表進行最終投資簡報' }
+];
+
+function renderCurriculum() {
+  document.getElementById('curriculum-tbody').innerHTML = curriculumData.map(r => `
+    <tr>
+      <td><span class="badge badge-walnut">第 ${r.w} 週</span></td>
+      <td><strong>${r.t}</strong></td>
+      <td style="color:var(--text-primary);">${r.c}</td>
+      <td style="color:var(--text-secondary);">${r.a}</td>
+    </tr>
+  `).join('');
+}
+
+// 資深投資人質詢 Skill 提示與回答檢核
+const simHints = [
+  '💡 質詢提示：請結合台達電四大事業比重（電源 52%、基礎設施 24%、交通 12%）與 AI 電源毛利率變化作答。',
+  '💡 質詢提示：請引用歷史本益比區間（低檔/中位/高檔）與 1/3 × 3 分批進場價格帶，說明如何保留安全邊際。',
+  '💡 質詢提示：請明確寫出「三條出場紅線」（例如：毛利率連續兩季下滑、自由現金流轉負、或單筆虧損達停損上限）。'
+];
+
+function updateSimHint() {
+  const idx = parseInt(document.getElementById('sim-question').value, 10);
+  document.getElementById('sim-hint').textContent = simHints[idx];
+  document.getElementById('sim-feedback').innerHTML = '';
+}
+
+function evaluateSimAnswer() {
+  const ans = document.getElementById('sim-answer').value.trim();
+  const fb = document.getElementById('sim-feedback');
+  if (ans.length < 15) {
+    fb.innerHTML = '<div style="color:#B85D3B; font-weight:600;">❌ 資深投資人回饋：「回答過於簡短！機構投資委員會不接受沒有數據與邏輯推演的結論，請至少寫出具體指標與風險控管條件。」</div>';
+    return;
+  }
+  const hasNum = /\d+/.test(ans);
+  const hasRisk = /(停損|風險|下滑|負|保守|分批|安全邊際|紅線)/.test(ans);
+  const score = 60 + (hasNum ? 20 : 0) + (hasRisk ? 20 : 0);
+  fb.innerHTML = `
+    <div style="background:var(--bg-subcard); border:1px solid var(--border-color); padding:12px; border-radius:8px; border-left:4px solid ${score >= 80 ? '#5C6B50' : '#B47B2B'};">
+      <div style="font-weight:700; margin-bottom:4px; color:var(--text-primary);">資深投資人審查評分：${score} / 100 分</div>
+      <ul style="padding-left:18px; color:var(--text-primary); font-size:12.5px;">
+        <li>${hasNum ? '✅ 已包含具體量化數字或比例支撐論點。' : '⚠️ 建議補充具體財報數字（如毛利率 %、本益比倍數或營收占比）。'}</li>
+        <li>${hasRisk ? '✅ 具備下檔風險意識與紀律控管思維。' : '⚠️ 缺乏逆風情境與停損/退出條件，違反「AI 使用三戒」的風控原則。'}</li>
+      </ul>
+    </div>
+  `;
+}
+
+// 一鍵複製文字（使用相容於 iFrame 的 document.execCommand('copy')）
+function copyText(elementId, btn) {
+  const text = document.getElementById(elementId).innerText;
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    document.execCommand('copy');
+    const orig = btn.textContent;
+    btn.textContent = '✓ 已複製！';
+    btn.style.borderColor = '#5C6B50';
+    btn.style.color = '#3D4B34';
+    btn.style.background = '#E5ECE0';
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.style.borderColor = '';
+      btn.style.color = '';
+      btn.style.background = '';
+    }, 1800);
+  } catch (err) {
+    if (navigator.clipboard) navigator.clipboard.writeText(text);
+  }
+  document.body.removeChild(textarea);
+}
+
+// 頁面載入初始化
+window.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  renderPrompts();
+  renderCurriculum();
+  runValuation();
+  runFcfValuation();
+  runStressTest();
+  buildWarRoomPrompt();
+  buildKbPrompt();
+  buildNewsPrompt();
+  fetchLiveStock();
+  setInterval(fetchLiveStock, 60000);
+});
+</script>
+</body>
+</html>
