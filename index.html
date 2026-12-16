@@ -108,7 +108,7 @@
     border: 1px solid var(--border-color);
   }
   .price-main { display: flex; align-items: baseline; gap: 8px; }
-  .price-val { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .price-val { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; transition: opacity 0.2s; }
   .price-chg { font-size: 14px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
   .up { color: #B93829; }
   .up-bg { background: #F9E3DF; color: #9E2A1C; }
@@ -263,7 +263,7 @@
   </div>
 
   <div class="sidebar-footer">
-    <div>資料來源：Anue 鉅亨網即時行情 (cnyes) / 公開資訊觀測站 (MOPS)</div>
+    <div>資料來源：TWSE 證交所 / Anue 鉅亨網即時行情 / MOPS</div>
     <div style="margin-top:4px; color:#8C7F70;">參數自動儲存於本機瀏覽器 (localStorage)</div>
   </div>
 </aside>
@@ -292,8 +292,8 @@
         <div>成交量(張) <span id="live-vol">--</span></div>
       </div>
       <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
-        <button class="refresh-btn" onclick="fetchLiveStock()">↻ 更新即時股價</button>
-        <span id="quote-status" style="font-size:11px; color:var(--text-secondary);"><span class="status-dot"></span>連線鉅亨網中...</span>
+        <button class="refresh-btn" onclick="fetchLiveStock(true)">↻ 更新即時股價</button>
+        <span id="quote-status" style="font-size:11px; color:var(--text-secondary);"><span class="status-dot"></span>連線即時行情中...</span>
       </div>
     </div>
   </header>
@@ -309,7 +309,7 @@
 
       <div class="card" style="margin-bottom:18px; padding:14px 18px;">
         <div style="font-size:12px; color:var(--text-secondary); margin-bottom:10px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px;">
-          <span>⚡ 電力與重電核心族群即時看板（串接 <a href="https://www.cnyes.com/twstock/2308" target="_blank" rel="noopener noreferrer" style="color:var(--accent-walnut); font-weight:700; text-decoration:underline;">Anue 鉅亨網</a> 即時報價）</span>
+          <span>⚡ 電力與重電核心族群即時看板（串接 TWSE 證交所 / <a href="https://www.cnyes.com/twstock/2308" target="_blank" rel="noopener noreferrer" style="color:var(--accent-walnut); font-weight:700; text-decoration:underline;">Anue 鉅亨網</a> 盤中即時報價，每 15 秒自動更新）</span>
           <span id="peer-update-time">更新時間：--</span>
         </div>
         <div class="grid-4" id="peer-ticker-grid">
@@ -454,48 +454,39 @@
         <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">以毛利率 30% 與年化 ROIC 16% 為分界線，檢視電力與重電四家代表企業在 2026 年第 3 季財報的實際競爭位階：</p>
         <div style="width:100%; overflow-x:auto;">
           <svg viewBox="0 0 720 340" style="width:100%; max-width:720px; height:auto; display:block; margin:0 auto; background:#FAF8F3; border:1px solid var(--border-color); border-radius:10px;">
-            <!-- 四象限背景 -->
             <rect x="70" y="25" width="305" height="135" fill="#F7EBD6" opacity="0.35"/>
             <rect x="375" y="25" width="315" height="135" fill="#E5ECE0" opacity="0.65"/>
             <rect x="70" y="160" width="305" height="135" fill="#F8E3DC" opacity="0.35"/>
             <rect x="375" y="160" width="315" height="135" fill="#EFE5D6" opacity="0.35"/>
 
-            <!-- 軸線與中線 -->
             <line x1="70" y1="25" x2="70" y2="295" stroke="#8C7F70" stroke-width="1.5"/>
             <line x1="70" y1="295" x2="690" y2="295" stroke="#8C7F70" stroke-width="1.5"/>
             <line x1="375" y1="25" x2="375" y2="295" stroke="#8B5A2B" stroke-width="1.2" stroke-dasharray="5,5"/>
             <line x1="70" y1="160" x2="690" y2="160" stroke="#8B5A2B" stroke-width="1.2" stroke-dasharray="5,5"/>
 
-            <!-- 象限標籤 -->
             <text x="84" y="46" font-size="12" font-weight="700" fill="#8F5E1B">高毛利 × 低ROIC（資本密集／利基）</text>
             <text x="480" y="46" font-size="12" font-weight="700" fill="#3D4B34">高毛利 × 高ROIC（強護城河區）</text>
             <text x="84" y="282" font-size="12" font-weight="700" fill="#964224">低毛利 × 低ROIC（紅海警戒區）</text>
             <text x="480" y="282" font-size="12" font-weight="700" fill="#70461E">低毛利 × 高ROIC（規模周轉優勢）</text>
 
-            <!-- 軸標題 -->
             <text x="380" y="325" font-size="12" font-weight="700" fill="#2D2620" text-anchor="middle">年化 ROIC 投入資本報酬率（%） → （基準線 16%）</text>
             <text x="24" y="165" font-size="12" font-weight="700" fill="#2D2620" text-anchor="middle" transform="rotate(-90 24 165)">2026 Q3 單季毛利率（%） → （基準線 30%）</text>
 
-            <!-- 座標刻度 -->
             <text x="375" y="310" font-size="11" fill="#6E6256" text-anchor="middle">16%</text>
             <text x="60" y="164" font-size="11" fill="#6E6256" text-anchor="end">30%</text>
 
-            <!-- 資料點：台達電 (2308) 2026 Q3 GM 34.08%, ROIC 19.5% -->
             <circle cx="465" cy="118" r="11" fill="#8B5A2B" stroke="#FFFFFF" stroke-width="2.5"/>
             <text x="482" y="116" font-size="13" font-weight="800" fill="#2D2620">2308 台達電</text>
             <text x="482" y="131" font-size="11" fill="#6E6256">毛利 34.08% / ROIC 19.5%</text>
 
-            <!-- 資料點：華城 (1519) 2026 Q3 GM 45.00%, ROIC 24.0% -->
             <circle cx="565" cy="65" r="9" fill="#B47B2B" stroke="#FFFFFF" stroke-width="2"/>
             <text x="580" y="63" font-size="12.5" font-weight="700" fill="#2D2620">1519 華城</text>
             <text x="580" y="78" font-size="11" fill="#6E6256">毛利 45.00%（外銷缺口高）</text>
 
-            <!-- 資料點：中興電 (1513) 2026 Q3 GM 27.60%, ROIC 14.2% -->
             <circle cx="320" cy="182" r="9" fill="#5C6B50" stroke="#FFFFFF" stroke-width="2"/>
             <text x="180" y="180" font-size="12.5" font-weight="700" fill="#2D2620">1513 中興電</text>
             <text x="180" y="195" font-size="11" fill="#6E6256">毛利 27.60% / ROIC 14.2%</text>
 
-            <!-- 資料點：光寶科 (2301) 2026 Q3 GM 25.90%, ROIC 15.5% -->
             <circle cx="355" cy="218" r="9" fill="#7A5463" stroke="#FFFFFF" stroke-width="2"/>
             <text x="200" y="216" font-size="12.5" font-weight="700" fill="#2D2620">2301 光寶科</text>
             <text x="200" y="231" font-size="11" fill="#6E6256">毛利 25.90% / ROIC 15.5%</text>
@@ -568,8 +559,8 @@
               <input type="number" id="calc-eps" value="35.62" step="0.1" oninput="runValuation(); saveState();">
             </div>
             <div class="form-group">
-              <label>目前股價 (元，可自動帶入)</label>
-              <input type="number" id="calc-price" value="890" step="1" oninput="runValuation();">
+              <label>目前股價 (元，自動同步或手動覆蓋)</label>
+              <input type="number" id="calc-price" value="919" step="1" oninput="onManualPriceInput();">
             </div>
             <div class="form-group">
               <label>5年偏低 PE (倍，財報狗淺藍區)</label>
@@ -956,7 +947,7 @@
 </main>
 
 <script>
-// 本機儲存鍵值（升級為 v4，全面同步 MOPS 115 年 Q3 財報原件精確數據）
+// 本機儲存鍵值（v4：全面同步 MOPS 115 年 Q3 財報原件精確數據）
 const STORAGE_KEY = 'delta_research_state_v4';
 const PERSIST_IDS = [
   'calc-eps', 'pe-low', 'pe-mid', 'pe-high', 'total-budget',
@@ -966,7 +957,6 @@ const PERSIST_IDS = [
   'gate-1', 'gate-2', 'gate-3'
 ];
 
-// 儲存使用者調整的參數至 localStorage
 function saveState() {
   try {
     const state = {};
@@ -979,7 +969,6 @@ function saveState() {
   } catch (e) {}
 }
 
-// 載入已儲存的參數
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -994,7 +983,6 @@ function loadState() {
   } catch (e) {}
 }
 
-// 切換左側分頁面板
 function switchTab(tabId, btn) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -1002,85 +990,220 @@ function switchTab(tabId, btn) {
   btn.classList.add('active');
 }
 
-// 串接 Anue 鉅亨網即時股價（支援直連與 CORS Proxy 備援，離線時切換至參考價模式）
-async function fetchLiveStock() {
-  const statusEl = document.getElementById('quote-status');
-  statusEl.innerHTML = '<span class="status-dot" style="background:#B47B2B;"></span>連線鉅亨網更新中...';
-  const symbols = 'TWS:2308:STOCK,TWS:1519:STOCK,TWS:1513:STOCK,TWS:2301:STOCK';
-  const cnyesUrl = `https://ws.api.cnyes.com/ws/api/v1/quote/quotes/${symbols}?column=A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z`;
-  const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(cnyesUrl)}`;
+// 統一更新頂部與族群即時報價 UI
+function applyQuoteToUI(quotesMap, sourceLabel) {
+  let updated2308 = false;
+  Object.keys(quotesMap).forEach(code => {
+    const q = quotesMap[code];
+    if (!q || !q.price || isNaN(q.price)) return;
 
-  try {
-    let data = null;
-    try {
-      const directRes = await fetch(cnyesUrl);
-      if (directRes.ok) data = await directRes.json();
-    } catch (e) {}
-    if (!data || !data.data) {
-      const proxyRes = await fetch(proxyUrl);
-      if (!proxyRes.ok) throw new Error('Proxy network error');
-      data = await proxyRes.json();
-    }
-    if (data && Array.isArray(data.data) && data.data.length > 0) {
-      data.data.forEach(item => {
-        const rawSym = item['0'] || item.symbol || '';
-        const code = rawSym.split(':')[1] || '';
-        const yesterday = parseFloat(item['21']) || 0;
-        const current = parseFloat(item['6']) || yesterday;
-        const diff = item['11'] !== undefined ? parseFloat(item['11']) : (current - yesterday);
-        const pct = item['56'] !== undefined ? parseFloat(item['56']) : (yesterday > 0 ? (diff / yesterday) * 100 : 0);
-        const open = parseFloat(item['19']) || current;
-        const high = parseFloat(item['12']) || current;
-        const low = parseFloat(item['13']) || current;
-        const vol = parseInt(item['800001'] || item['8'] || '0', 10);
-        const sign = diff > 0 ? '+' : '';
-        const cls = diff > 0 ? 'up' : (diff < 0 ? 'down' : 'flat');
-        const bgCls = diff > 0 ? 'up-bg' : (diff < 0 ? 'down-bg' : '');
+    const current = parseFloat(q.price);
+    const yesterday = parseFloat(q.yesterday) || current;
+    const diff = q.diff !== undefined && !isNaN(q.diff) ? parseFloat(q.diff) : (current - yesterday);
+    const pct = q.pct !== undefined && !isNaN(q.pct) ? parseFloat(q.pct) : (yesterday > 0 ? (diff / yesterday) * 100 : 0);
+    const open = parseFloat(q.open) || current;
+    const high = parseFloat(q.high) || current;
+    const low = parseFloat(q.low) || current;
+    const vol = parseInt(q.vol || '0', 10);
 
-        if (code === '2308') {
-          document.getElementById('live-price').textContent = current.toFixed(1);
-          document.getElementById('live-price').className = 'price-val ' + cls;
-          const chgEl = document.getElementById('live-change');
-          chgEl.textContent = `${sign}${diff.toFixed(1)} (${sign}${pct.toFixed(2)}%)`;
-          chgEl.className = 'price-chg ' + bgCls;
-          document.getElementById('live-open').textContent = open.toFixed(1);
-          document.getElementById('live-high').textContent = high.toFixed(1);
-          document.getElementById('live-low').textContent = low.toFixed(1);
-          document.getElementById('live-vol').textContent = vol.toLocaleString();
-          document.getElementById('calc-price').value = current.toFixed(1);
-          runValuation();
-          buildWarRoomPrompt();
-        }
-        const miniEl = document.getElementById('mini-' + code);
-        if (miniEl) {
-          miniEl.innerHTML = `<span class="${cls}">${current.toFixed(1)}</span> <span style="font-size:12px;" class="${cls}">(${sign}${pct.toFixed(2)}%)</span>`;
-        }
-      });
-      const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false });
-      statusEl.innerHTML = `<span class="status-dot"></span>鉅亨網即時連線 (${nowStr})`;
-      document.getElementById('peer-update-time').textContent = `Anue 鉅亨網報價同步時間：${nowStr}`;
-      return;
+    const sign = diff > 0 ? '+' : '';
+    const cls = diff > 0 ? 'up' : (diff < 0 ? 'down' : 'flat');
+    const bgCls = diff > 0 ? 'up-bg' : (diff < 0 ? 'down-bg' : '');
+
+    if (code === '2308') {
+      updated2308 = true;
+      const priceEl = document.getElementById('live-price');
+      priceEl.style.opacity = '0.4';
+      setTimeout(() => {
+        priceEl.textContent = current.toFixed(1);
+        priceEl.className = 'price-val ' + cls;
+        priceEl.style.opacity = '1';
+      }, 100);
+
+      const chgEl = document.getElementById('live-change');
+      chgEl.textContent = `${sign}${diff.toFixed(1)} (${sign}${pct.toFixed(2)}%)`;
+      chgEl.className = 'price-chg ' + bgCls;
+      document.getElementById('live-open').textContent = open.toFixed(1);
+      document.getElementById('live-high').textContent = high.toFixed(1);
+      document.getElementById('live-low').textContent = low.toFixed(1);
+      document.getElementById('live-vol').textContent = vol > 0 ? vol.toLocaleString() : '--';
+      document.getElementById('calc-price').value = current.toFixed(1);
+      runValuation();
+      buildWarRoomPrompt();
     }
-    throw new Error('Empty cnyes data');
-  } catch (err) {
-    statusEl.innerHTML = `<span class="status-dot" style="background:#B47B2B;"></span>離線參考模式 (<a href="https://www.cnyes.com/twstock/2308" target="_blank" rel="noopener noreferrer" style="color:#8B5A2B; font-weight:700;">鉅亨網查看</a>)`;
-    document.getElementById('live-price').textContent = '890.0';
-    document.getElementById('live-price').className = 'price-val down';
-    document.getElementById('live-change').textContent = '-12.0 (-1.33%)';
-    document.getElementById('live-change').className = 'price-chg down-bg';
-    document.getElementById('live-open').textContent = '900.0';
-    document.getElementById('live-high').textContent = '904.0';
-    document.getElementById('live-low').textContent = '886.0';
-    document.getElementById('live-vol').textContent = '9,850';
-    document.getElementById('calc-price').value = '890.0';
-    runValuation();
-    buildWarRoomPrompt();
-    document.getElementById('mini-2308').innerHTML = '<span class="down">890.0 (-1.33%)</span>';
-    document.getElementById('mini-1519').innerHTML = '<span class="up">615.0 (+2.16%)</span>';
-    document.getElementById('mini-1513').innerHTML = '<span class="down">164.5 (-0.60%)</span>';
-    document.getElementById('mini-2301').innerHTML = '<span class="up">108.5 (+0.93%)</span>';
-    document.getElementById('peer-update-time').textContent = '目前顯示參考價（開盤連線時自動同步鉅亨網報價）';
+
+    const miniEl = document.getElementById('mini-' + code);
+    if (miniEl) {
+      miniEl.innerHTML = `<span class="${cls}">${current.toFixed(1)}</span> <span style="font-size:12px;" class="${cls}">(${sign}${pct.toFixed(2)}%)</span>`;
+    }
+  });
+
+  if (updated2308) {
+    const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+    document.getElementById('quote-status').innerHTML = `<span class="status-dot"></span>${sourceLabel} (${nowStr})`;
+    document.getElementById('peer-update-time').textContent = `${sourceLabel} 同步時間：${nowStr}`;
   }
+  return updated2308;
+}
+
+// 輔助：透過多組防快取 CORS Proxy 抓取 JSON
+async function fetchJsonWithProxies(targetUrl) {
+  const bustSep = targetUrl.includes('?') ? '&' : '?';
+  const freshTarget = `${targetUrl}${bustSep}_nocache=${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+  const endpoints = [
+    freshTarget,
+    `https://corsproxy.io/?url=${encodeURIComponent(freshTarget)}`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(freshTarget)}`,
+    `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(freshTarget)}`
+  ];
+
+  for (const url of endpoints) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4500);
+      const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        const text = await res.text();
+        if (text && text.trim().startsWith('{')) {
+          return JSON.parse(text);
+        }
+      }
+    } catch (e) {}
+  }
+  return null;
+}
+
+// 來源 1：TWSE 臺灣證券交易所官方盤中即時 API
+async function fetchFromTwse() {
+  const twseUrl = `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_2308.tw|tse_1519.tw|tse_1513.tw|tse_2301.tw&json=1&delay=0&_=${Date.now()}`;
+  const json = await fetchJsonWithProxies(twseUrl);
+  if (!json || !Array.isArray(json.msgArray) || json.msgArray.length === 0) return null;
+
+  const map = {};
+  json.msgArray.forEach(item => {
+    const code = item.c;
+    const yesterday = parseFloat(item.y) || 0;
+    // z 為最新盤中成交價；若剛開盤尚未撮合或盤後為 '-'，改取最佳買/賣揭示價或昨收
+    let current = parseFloat(item.z);
+    if (isNaN(current) || current <= 0) {
+      const bestBid = parseFloat((item.b || '').split('_')[0]);
+      const bestAsk = parseFloat((item.a || '').split('_')[0]);
+      current = !isNaN(bestBid) && bestBid > 0 ? bestBid : (!isNaN(bestAsk) && bestAsk > 0 ? bestAsk : yesterday);
+    }
+    if (!code || !current) return;
+    const diff = yesterday > 0 ? (current - yesterday) : 0;
+    const pct = yesterday > 0 ? (diff / yesterday) * 100 : 0;
+    map[code] = {
+      price: current,
+      yesterday: yesterday,
+      diff: diff,
+      pct: pct,
+      open: parseFloat(item.o) || current,
+      high: parseFloat(item.h) || current,
+      low: parseFloat(item.l) || current,
+      vol: parseInt(item.v || '0', 10)
+    };
+  });
+  return map['2308'] ? map : null;
+}
+
+// 來源 2：Anue 鉅亨網即時報價 API（帶防快取時間戳）
+async function fetchFromCnyes() {
+  const symbols = 'TWS:2308:STOCK,TWS:1519:STOCK,TWS:1513:STOCK,TWS:2301:STOCK';
+  const cnyesUrl = `https://ws.api.cnyes.com/ws/api/v1/quote/quotes/${symbols}?column=A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z&_=${Date.now()}`;
+  const json = await fetchJsonWithProxies(cnyesUrl);
+  if (!json || !Array.isArray(json.data) || json.data.length === 0) return null;
+
+  const map = {};
+  json.data.forEach(item => {
+    const rawSym = item['0'] || item.symbol || '';
+    const code = rawSym.split(':')[1] || '';
+    const yesterday = parseFloat(item['21']) || 0;
+    const current = parseFloat(item['6']) || yesterday;
+    if (!code || !current) return;
+    const diff = item['11'] !== undefined ? parseFloat(item['11']) : (current - yesterday);
+    const pct = item['56'] !== undefined ? parseFloat(item['56']) : (yesterday > 0 ? (diff / yesterday) * 100 : 0);
+    map[code] = {
+      price: current,
+      yesterday: yesterday,
+      diff: diff,
+      pct: pct,
+      open: parseFloat(item['19']) || current,
+      high: parseFloat(item['12']) || current,
+      low: parseFloat(item['13']) || current,
+      vol: parseInt(item['800001'] || item['8'] || '0', 10)
+    };
+  });
+  return map['2308'] ? map : null;
+}
+
+// 來源 3：Yahoo Finance 即時盤中報價備援
+async function fetchFromYahoo() {
+  const codes = ['2308', '1519', '1513', '2301'];
+  const map = {};
+  await Promise.all(codes.map(async code => {
+    const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${code}.TW?interval=1m&range=1d&_=${Date.now()}`;
+    const json = await fetchJsonWithProxies(yUrl);
+    const meta = json?.chart?.result?.[0]?.meta;
+    if (!meta || !meta.regularMarketPrice) return;
+    const current = parseFloat(meta.regularMarketPrice);
+    const yesterday = parseFloat(meta.chartPreviousClose || meta.previousClose) || current;
+    const diff = current - yesterday;
+    const pct = yesterday > 0 ? (diff / yesterday) * 100 : 0;
+    map[code] = {
+      price: current,
+      yesterday: yesterday,
+      diff: diff,
+      pct: pct,
+      open: parseFloat(meta.regularMarketOpen) || current,
+      high: parseFloat(meta.regularMarketDayHigh) || current,
+      low: parseFloat(meta.regularMarketDayLow) || current,
+      vol: Math.round((parseInt(meta.regularMarketVolume || '0', 10)) / 1000)
+    };
+  }));
+  return map['2308'] ? map : null;
+}
+
+// 主控即時報價抓取組件（三路即時競速與防快取更新）
+async function fetchLiveStock(isManual = false) {
+  const statusEl = document.getElementById('quote-status');
+  if (isManual) {
+    statusEl.innerHTML = '<span class="status-dot" style="background:#B47B2B;"></span>強制刷新交易所即時報價...';
+  }
+
+  // 1. 優先嘗試 TWSE 證交所官方盤中即時行情
+  const twseMap = await fetchFromTwse();
+  if (twseMap && applyQuoteToUI(twseMap, 'TWSE 證交所即時')) return;
+
+  // 2. 次選 Anue 鉅亨網即時報價
+  const cnyesMap = await fetchFromCnyes();
+  if (cnyesMap && applyQuoteToUI(cnyesMap, '鉅亨網即時')) return;
+
+  // 3. 第三備援 Yahoo Finance 即時報價
+  const yahooMap = await fetchFromYahoo();
+  if (yahooMap && applyQuoteToUI(yahooMap, 'Yahoo即時報價')) return;
+
+  // 4. 若三路皆遭網路環境阻擋，顯示離線參考價並保留使用者手動輸入值
+  statusEl.innerHTML = `<span class="status-dot" style="background:#B47B2B;"></span>離線參考 (<a href="https://www.cnyes.com/twstock/2308" target="_blank" rel="noopener noreferrer" style="color:#8B5A2B; font-weight:700;">鉅亨網查看</a>)`;
+  if (document.getElementById('live-price').textContent === '--') {
+    applyQuoteToUI({
+      '2308': { price: 919.0, yesterday: 940.0, diff: -21.0, pct: -2.23, open: 916.0, high: 939.0, low: 900.0, vol: 14975 },
+      '1519': { price: 615.0, yesterday: 602.0, diff: 13.0, pct: 2.16 },
+      '1513': { price: 164.5, yesterday: 165.5, diff: -1.0, pct: -0.60 },
+      '2301': { price: 108.5, yesterday: 107.5, diff: 1.0, pct: 0.93 }
+    }, '離線收盤參考');
+  }
+}
+
+// 當使用者在計算機手動輸入股價時，同步更新頂部報價與戰情表
+function onManualPriceInput() {
+  const manualPrice = parseFloat(document.getElementById('calc-price').value);
+  if (!isNaN(manualPrice) && manualPrice > 0) {
+    document.getElementById('live-price').textContent = manualPrice.toFixed(1);
+  }
+  runValuation();
 }
 
 // 計算本益比歷史區間（財報狗 5 年河流圖 16.9x / 24.4x / 31.9x）與 1/3 × 3 分批進場價位
@@ -1137,7 +1260,7 @@ function runFcfValuation() {
   const shares = parseFloat(document.getElementById('fcf-shares').value) || 25.98;
   const g = (parseFloat(document.getElementById('fcf-growth').value) || 0) / 100;
   const mos = (parseFloat(document.getElementById('fcf-mos').value) || 0) / 100;
-  const price = parseFloat(document.getElementById('calc-price')?.value) || 890;
+  const price = parseFloat(document.getElementById('calc-price')?.value) || 919;
 
   const fcfPerShare = shares > 0 ? (fcfTotal / shares) : 0;
   const nextFcfPerShare = fcfPerShare * (1 + g);
@@ -1210,7 +1333,7 @@ function runStressTest() {
 
 // 動態組裝戰情表與期末簡報大綱輸出
 function buildWarRoomPrompt() {
-  const price = parseFloat(document.getElementById('calc-price')?.value) || 890;
+  const price = parseFloat(document.getElementById('calc-price')?.value) || 919;
   const eps = parseFloat(document.getElementById('calc-eps')?.value) || 35.62;
   const peMid = parseFloat(document.getElementById('pe-mid')?.value) || 24.4;
   const midPriceNum = eps * peMid;
@@ -1446,7 +1569,6 @@ function evaluateSimAnswer() {
   `;
 }
 
-// 一鍵複製文字（使用相容於 iFrame 的 document.execCommand('copy')）
 function copyText(elementId, btn) {
   const text = document.getElementById(elementId).innerText;
   const textarea = document.createElement('textarea');
@@ -1474,7 +1596,7 @@ function copyText(elementId, btn) {
   document.body.removeChild(textarea);
 }
 
-// 頁面載入初始化
+// 頁面載入初始化（每 15 秒自動同步一次盤中即時報價）
 window.addEventListener('DOMContentLoaded', () => {
   loadState();
   renderPrompts();
@@ -1485,8 +1607,8 @@ window.addEventListener('DOMContentLoaded', () => {
   buildWarRoomPrompt();
   buildKbPrompt();
   buildNewsPrompt();
-  fetchLiveStock();
-  setInterval(fetchLiveStock, 60000);
+  fetchLiveStock(false);
+  setInterval(() => fetchLiveStock(false), 15000);
 });
 </script>
 </body>
