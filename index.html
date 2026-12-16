@@ -1565,4 +1565,149 @@ function renderPrompts() {
 const curriculumData = [
   { w: '1', t: '你買的到底是什麼', c: '股價與內在價值的差異；損益表、資產負債表、現金流量表的三個核心問題', a: '步驟一：同一個問題兩種問法；掌握「角色＋範圍＋標準＋格式」好指令四要素' },
   { w: '2', t: '問對問題與股票資訊摘要', c: '目標／限制／障礙三要素；檢查 AI 答案的三句話；電力與重電供應鏈導覽', a: '步驟一：改寫「台達電會漲嗎」；執行指令⑪ 一頁公司摘要；認領供應鏈環節' },
-  { w: '3', t: '會不會賺、好不好賺', c: '毛利率、營業利益率、業外損益比重；拆解本業獲利含金量', a: '執行指令① 獲利體質檢查（判讀台達電 AI
+  { w: '3', t: '會不會賺、好不好賺', c: '毛利率、營業利益率、業外損益比重；拆解本業獲利含金量', a: '執行指令① 獲利體質檢查（判讀台達電 AI 電源產品組合優化）' },
+  { w: '4', t: '錢有沒有真的進來', c: '營業、投資、融資三種現金流；自由現金流 (FCF)；帳上現金能撐多久', a: '執行指令② 現金流健康檢查與 OCF 減少 30% 壓力情境' },
+  { w: '5', t: '打造 AI 專業分身（一）', c: '認識 AI 三大硬限制（幻覺、資料過時、算數不穩）；MOPS 下載台達電財報', a: '步驟二：建立台達電專屬財報知識庫，設定「僅依提供資料回答」邊界' },
+  { w: '6', t: '打造 AI 專業分身（二）', c: '年報視覺圖表轉譯：四大事業營收結構圖、全球產能分布與客戶集中度', a: '步驟二：將年報圖表結構化轉為文字摘要納入知識庫' },
+  { w: '7', t: '債會不會壓死人', c: '負債比、流動比率、有息負債結構；六個基本面硬指標篩子', a: '執行指令③ 負債檢查；指令④ 六指標檢核表' },
+  { w: '8', t: '憑什麼長期活下去', c: '五種經濟護城河；毛利率 × ROIC 四象限；ROIC 與資金成本 WACC 比較', a: '執行指令⑤ 商業模式與護城河分析' },
+  { w: '9', t: '同業比較與新聞情緒分析', c: '同業四指標對照法（台達電 vs 光寶科 vs 華城）；市佔率看趨勢不看水位；新聞情緒與財報數字的對照', a: '執行指令⑥ 同業競爭力比較；指令⑫ 新聞情緒與財報矛盾清單' },
+  { w: '10', t: '多角度思考', c: '批判、創意、溝通、互動四類思考習慣；避免「手上只有鐵鎚看什麼都像釘子」', a: '步驟三：分析「電力與重電環節中哪一家最值得買」' },
+  { w: '11', t: '現在這個價格貴不貴', c: '近五年本益比歷史區間（低/中/高檔）；簡化自由現金流折現估值 (8% / 10%)', a: '執行指令⑦ 估值與進場區試算' },
+  { w: '12', t: '壓力測試', c: '識別獲利雷、現金雷、負債雷；模擬營收驟減 -20% 的損益與現金衝擊', a: '執行指令⑧ 風險與情境分析；多角度審查「現價該不該買」' },
+  { w: '13', t: '從分析到行動', c: '投資 SOP 五步；進場三道門檢核；1/3 × 3 分批加碼資金控管', a: '步驟四：長提示詞練習；建立台達電戰情表並啟動每週巡檢' },
+  { w: '14', t: '出場規則與 AI 使用三戒', c: '三條出場紅線；破解越跌越買與停損的矛盾；一戒問明牌、二戒不查證、三戒讓 AI 決定', a: '執行指令⑨ 每週巡檢與指令⑩ 每季體檢' },
+  { w: '15-17', t: 'AI 角色扮演質詢', c: '將資深機構投資人寫成系統化 Skill，針對估值盲點與產業風險進行多輪答辯', a: '步驟四：執行資深投資人質詢 Skill 模擬修正投資報告' },
+  { w: '18', t: '期末發表會', c: '小組十分鐘簡報：電力與重電環節價值、為何選台達電、合理價帶與最大雷點', a: '整合 12 道指令與實戰戰情表進行最終投資簡報' }
+];
+
+function renderCurriculum() {
+  document.getElementById('curriculum-tbody').innerHTML = curriculumData.map(r => `
+    <tr>
+      <td><span class="badge badge-walnut">第 ${r.w} 週</span></td>
+      <td><strong>${r.t}</strong></td>
+      <td style="color:var(--text-primary);">${r.c}</td>
+      <td style="color:var(--text-secondary);">${r.a}</td>
+    </tr>
+  `).join('');
+}
+
+// 資深投資人質詢 Skill 提示、示範答辯與回答檢核
+const simHints = [
+  '💡 質詢提示：請結合台達電 115 年 Q3 四大事業比重（電源 53.8%、基礎設施 33.4%、自動化 8.1%、交通 4.6%）與毛利率變化作答。',
+  '💡 質詢提示：請引用歷史本益比區間（低檔/中位/高檔）與 1/3 × 3 分批進場價格帶，說明如何保留安全邊際。',
+  '💡 質詢提示：請明確寫出「三條出場紅線」（例如：毛利率連續兩季下滑、自由現金流轉負、或單筆虧損達停損上限）。'
+];
+
+const simSamples = [
+  '根據台達電 115 年 Q3 合併財報附註十四，目前交通（EV）僅佔營收 4.6%，而受惠 AI 伺服器高瓦數電源與資料中心配電的「電源及零組件（53.8%）」與「基礎設施（33.4%）」合計已達 87.2%，帶動單季毛利率創高至 34.08%、營業利益達 326.2 億元。因此 AI 電源與基礎設施的結構性成長已完全覆蓋 EV 短期放緩；但若未來兩季毛利率跌破 31% 警戒線，我將執行減碼停損。',
+  '依據財報狗 5 年本益比河流圖與近四季保守 EPS 35.62 元計算，合理中位 PE 為 24.4 倍（約 869 元）、5 年偏低為 16.9 倍（約 602 元）。目前股價若高於合理中位，我會嚴守「進場三道門」不追高，等回測 869 元以下才啟動 1/3 × 3 分批佈局，保留至少 15% 安全邊際。',
+  '我設定三條絕對出場紅線：1) 財報面：單季毛利率連續兩季低於 31%，或累計自由現金流轉負；2) 價格面：買進後若跌破預設停損紅線（約 -9% 至 -12%）無條件停損，絕不攤平；3) 產業面：若北美 CSP 雲端大廠大幅下修 AI 資本支出且台達電市佔流失，立即退出。'
+];
+
+function updateSimHint() {
+  const idx = parseInt(document.getElementById('sim-question').value, 10);
+  document.getElementById('sim-hint').textContent = simHints[idx];
+  document.getElementById('sim-feedback').innerHTML = '';
+}
+
+function fillSimSample() {
+  const idx = parseInt(document.getElementById('sim-question').value, 10);
+  document.getElementById('sim-answer').value = simSamples[idx];
+  evaluateSimAnswer();
+}
+
+function evaluateSimAnswer() {
+  const ans = document.getElementById('sim-answer').value.trim();
+  const fb = document.getElementById('sim-feedback');
+  if (ans.length < 15) {
+    fb.innerHTML = '<div style="color:#B85D3B; font-weight:600;">❌ 資深投資人回饋：「你還沒輸入答辯內容喔！請在上方框內輸入你的邏輯，或點右上角『✨ 填入示範答辯』測試。」</div>';
+    return;
+  }
+  const hasNum = /\d+/.test(ans);
+  const hasRisk = /(停損|風險|下滑|負|保守|分批|安全邊際|紅線|退出|減碼)/.test(ans);
+  const score = 60 + (hasNum ? 20 : 0) + (hasRisk ? 20 : 0);
+  fb.innerHTML = `
+    <div style="background:var(--bg-subcard); border:1px solid var(--border-color); padding:12px; border-radius:8px; border-left:4px solid ${score >= 80 ? '#5C6B50' : '#B47B2B'};">
+      <div style="font-weight:700; margin-bottom:4px; color:var(--text-primary);">資深投資人審查評分：${score} / 100 分</div>
+      <ul style="padding-left:18px; color:var(--text-primary); font-size:12.5px;">
+        <li>${hasNum ? '✅ 已包含具體量化數字或比例支撐論點。' : '⚠️ 建議補充具體財報數字（如毛利率 %、本益比倍數或營收占比）。'}</li>
+        <li>${hasRisk ? '✅ 具備下檔風險意識與紀律控管思維。' : '⚠️ 缺乏逆風情境與停損/退出條件，違反「AI 使用三戒」的風控原則。'}</li>
+      </ul>
+    </div>
+  `;
+}
+
+function sendSimToGemini(btn) {
+  const qSelect = document.getElementById('sim-question');
+  const qText = qSelect.options[qSelect.selectedIndex].text;
+  const ans = document.getElementById('sim-answer').value.trim() || '（尚未填寫答辯，請直接針對此題對我進行第一輪質詢）';
+  const payload = `【角色】你是擁有 20 年台股與科技硬體研究經驗的資深機構投資人（基金經理人）。\n【質詢題目】${qText}\n【我的投資答辯】\n${ans}\n\n【任務】請嚴格審查我的答辯是否具備台達電 (2308) 財報數據支撐與風控紀律，指出盲點並直接提出下一道尖銳追問。`;
+  performCopy(payload);
+  const orig = btn.textContent;
+  btn.textContent = '✓ 已複製，開啟 Gemini 中...';
+  setTimeout(() => { btn.textContent = orig; }, 2200);
+  window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+}
+
+// 複製文字通用函式
+function performCopy(text) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    document.execCommand('copy');
+  } catch (err) {
+    if (navigator.clipboard) navigator.clipboard.writeText(text);
+  }
+  document.body.removeChild(textarea);
+}
+
+function copyText(elementId, btn) {
+  const text = document.getElementById(elementId).innerText;
+  performCopy(text);
+  const orig = btn.textContent;
+  btn.textContent = '✓ 已複製！';
+  btn.style.borderColor = '#5C6B50';
+  btn.style.color = '#3D4B34';
+  btn.style.background = '#E5ECE0';
+  setTimeout(() => {
+    btn.textContent = orig;
+    btn.style.borderColor = '';
+    btn.style.color = '';
+    btn.style.background = '';
+  }, 1800);
+}
+
+// 做法 A 核心函式：一鍵複製組裝好的指令並開啟 Gemini
+function copyAndOpenGemini(elementId, btn) {
+  const text = document.getElementById(elementId).innerText;
+  performCopy(text);
+  const orig = btn.textContent;
+  btn.textContent = '✓ 已複製，開啟 Gemini 中...';
+  setTimeout(() => {
+    btn.textContent = orig;
+  }, 2200);
+  window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+}
+
+// 頁面載入初始化（每 15 秒自動同步一次盤中即時報價）
+window.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  renderPrompts();
+  renderCurriculum();
+  runValuation();
+  runFcfValuation();
+  runStressTest();
+  buildWarRoomPrompt();
+  buildKbPrompt();
+  buildNewsPrompt();
+  fetchLiveStock(false);
+  setInterval(() => fetchLiveStock(false), 15000);
+});
+</script>
+</body>
+</html>
