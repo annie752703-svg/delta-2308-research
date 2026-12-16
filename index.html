@@ -191,12 +191,26 @@
     padding: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 13px; color: #362E27; white-space: pre-wrap; margin-top: 10px;
   }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .copy-btn {
     background: #FFFFFF; color: var(--text-primary); border: 1px solid var(--border-strong);
-    padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;
+    padding: 5px 11px; border-radius: 6px; font-size: 12px; cursor: pointer;
     font-weight: 600; transition: 0.15s;
   }
   .copy-btn:hover { border-color: var(--accent-walnut); color: var(--accent-walnut); background: #F7F2E9; }
+  .gemini-btn {
+    background: linear-gradient(135deg, #9C6635, #734820); color: #FFFFFF;
+    border: 1px solid #734820; padding: 5px 12px; border-radius: 6px;
+    font-size: 12px; cursor: pointer; font-weight: 700; transition: 0.15s;
+    box-shadow: 0 1px 4px rgba(115, 72, 32, 0.22);
+  }
+  .gemini-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+  .sample-btn {
+    background: #EFE5D6; color: var(--accent-walnut); border: 1px solid #D8C5A8;
+    padding: 4px 10px; border-radius: 6px; font-size: 11.5px; cursor: pointer;
+    font-weight: 700; transition: 0.15s;
+  }
+  .sample-btn:hover { background: #E5D5BC; }
   .form-grid {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     gap: 14px; margin-bottom: 16px;
@@ -556,27 +570,27 @@
           <div class="form-grid">
             <div class="form-group">
               <label>近四季保守基準 EPS (元，Q1-Q3 26.59 + Q4持平 9.03)</label>
-              <input type="number" id="calc-eps" value="35.62" step="0.1" oninput="runValuation(); saveState();">
+              <input type="number" id="calc-eps" value="35.62" step="0.1" oninput="runValuation(); saveState();" onchange="runValuation(); saveState();">
             </div>
             <div class="form-group">
               <label>目前股價 (元，自動同步或手動覆蓋)</label>
-              <input type="number" id="calc-price" value="919" step="1" oninput="onManualPriceInput();">
+              <input type="number" id="calc-price" value="971" step="1" oninput="onManualPriceInput();" onchange="onManualPriceInput();">
             </div>
             <div class="form-group">
               <label>5年偏低 PE (倍，財報狗淺藍區)</label>
-              <input type="number" id="pe-low" value="16.9" step="0.1" oninput="runValuation(); saveState();">
+              <input type="number" id="pe-low" value="16.9" step="0.1" oninput="runValuation(); saveState();" onchange="runValuation(); saveState();">
             </div>
             <div class="form-group">
               <label>合理中位 PE (倍，財報狗黃區)</label>
-              <input type="number" id="pe-mid" value="24.4" step="0.1" oninput="runValuation(); saveState();">
+              <input type="number" id="pe-mid" value="24.4" step="0.1" oninput="runValuation(); saveState();" onchange="runValuation(); saveState();">
             </div>
             <div class="form-group">
               <label>高檔警戒 PE (倍，財報狗紅區)</label>
-              <input type="number" id="pe-high" value="31.9" step="0.1" oninput="runValuation(); saveState();">
+              <input type="number" id="pe-high" value="31.9" step="0.1" oninput="runValuation(); saveState();" onchange="runValuation(); saveState();">
             </div>
             <div class="form-group">
               <label>預計總投入資金 (新台幣元)</label>
-              <input type="number" id="total-budget" value="300000" step="10000" oninput="runValuation(); saveState();">
+              <input type="number" id="total-budget" value="300000" step="10000" oninput="runValuation(); saveState();" onchange="runValuation(); saveState();">
             </div>
           </div>
 
@@ -614,19 +628,19 @@
           <div class="form-grid">
             <div class="form-group">
               <label>年化近四季 FCF (億元，Q1–Q3 為 452.8 億)</label>
-              <input type="number" id="fcf-annual" value="626.3" step="10" oninput="runFcfValuation(); saveState();">
+              <input type="number" id="fcf-annual" value="626.3" step="10" oninput="runFcfValuation(); saveState();" onchange="runFcfValuation(); saveState();">
             </div>
             <div class="form-group">
               <label>流通在外股數 (億股，股本 259.8 億)</label>
-              <input type="number" id="fcf-shares" value="25.98" step="0.01" oninput="runFcfValuation(); saveState();">
+              <input type="number" id="fcf-shares" value="25.98" step="0.01" oninput="runFcfValuation(); saveState();" onchange="runFcfValuation(); saveState();">
             </div>
             <div class="form-group">
               <label>保守永續成長率 g (%)</label>
-              <input type="number" id="fcf-growth" value="2.5" step="0.5" oninput="runFcfValuation(); saveState();">
+              <input type="number" id="fcf-growth" value="2.5" step="0.5" oninput="runFcfValuation(); saveState();" onchange="runFcfValuation(); saveState();">
             </div>
             <div class="form-group">
               <label>安全邊際折扣 (%，晨星標準 15%)</label>
-              <input type="number" id="fcf-mos" value="15" step="5" oninput="runFcfValuation(); saveState();">
+              <input type="number" id="fcf-mos" value="15" step="5" oninput="runFcfValuation(); saveState();" onchange="runFcfValuation(); saveState();">
             </div>
           </div>
 
@@ -662,19 +676,19 @@
         <div class="form-grid">
           <div class="form-group">
             <label>近四季基準年營收 (億元，MOPS)</label>
-            <input type="number" id="st-rev" value="4580" oninput="runStressTest(); saveState();">
+            <input type="number" id="st-rev" value="4580" oninput="runStressTest(); saveState();" onchange="runStressTest(); saveState();">
           </div>
           <div class="form-group">
             <label>基準毛利率 (%，2026 Q3 實際)</label>
-            <input type="number" id="st-gm" value="34.08" step="0.1" oninput="runStressTest(); saveState();">
+            <input type="number" id="st-gm" value="34.08" step="0.1" oninput="runStressTest(); saveState();" onchange="runStressTest(); saveState();">
           </div>
           <div class="form-group">
             <label>固定營業費用 (億元/年，MOPS)</label>
-            <input type="number" id="st-opex" value="805" oninput="runStressTest(); saveState();">
+            <input type="number" id="st-opex" value="805" oninput="runStressTest(); saveState();" onchange="runStressTest(); saveState();">
           </div>
           <div class="form-group">
             <label>帳上現金及約當現金 (億元，2026 Q3)</label>
-            <input type="number" id="st-cash" value="2090.2" step="0.1" oninput="runStressTest(); saveState();">
+            <input type="number" id="st-cash" value="2090.2" step="0.1" oninput="runStressTest(); saveState();" onchange="runStressTest(); saveState();">
           </div>
         </div>
 
@@ -704,19 +718,19 @@
           <div class="form-grid">
             <div class="form-group">
               <label>目前持有張數 (張)</label>
-              <input type="number" id="wp-lots" value="0" min="0" step="1" oninput="buildWarRoomPrompt(); saveState();">
+              <input type="number" id="wp-lots" value="0" min="0" step="1" oninput="buildWarRoomPrompt(); saveState();" onchange="buildWarRoomPrompt(); saveState();">
             </div>
             <div class="form-group">
               <label>平均持股成本 (元)</label>
-              <input type="number" id="wp-cost" value="0" min="0" step="1" oninput="buildWarRoomPrompt(); saveState();">
+              <input type="number" id="wp-cost" value="0" min="0" step="1" oninput="buildWarRoomPrompt(); saveState();" onchange="buildWarRoomPrompt(); saveState();">
             </div>
             <div class="form-group">
               <label>設定停損紅線價 (元，24.4x 進場後 -9%)</label>
-              <input type="number" id="wp-stop" value="790" step="5" oninput="buildWarRoomPrompt(); saveState();">
+              <input type="number" id="wp-stop" value="790" step="5" oninput="buildWarRoomPrompt(); saveState();" onchange="buildWarRoomPrompt(); saveState();">
             </div>
             <div class="form-group">
               <label>設定停利減碼價 (元，31.9x 警戒區)</label>
-              <input type="number" id="wp-target" value="1136" step="5" oninput="buildWarRoomPrompt(); saveState();">
+              <input type="number" id="wp-target" value="1136" step="5" oninput="buildWarRoomPrompt(); saveState();" onchange="buildWarRoomPrompt(); saveState();">
             </div>
           </div>
 
@@ -747,9 +761,12 @@
         <div class="card">
           <div class="card-title">
             <span>2. 自動生成的結構化《台達電戰情表／簡報大綱》</span>
-            <button class="copy-btn" onclick="copyText('war-room-output', this)">📋 一鍵複製內容</button>
+            <div class="btn-group">
+              <button class="copy-btn" onclick="copyText('war-room-output', this)">📋 複製內容</button>
+              <button class="gemini-btn" onclick="copyAndOpenGemini('war-room-output', this)">🚀 複製並開啟 Gemini</button>
+            </div>
           </div>
-          <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:8px;">系統已自動抓取即時股價、2026 Q3 財報估值區間、壓力測試與進場三道門狀態：</p>
+          <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:8px;">點擊右側「🚀 複製並開啟 Gemini」，系統會自動複製整段指令並帶你前往 Gemini 貼上送出：</p>
           <div class="prompt-body" id="war-room-output" style="min-height: 330px;"></div>
         </div>
       </div>
@@ -789,9 +806,12 @@
       <div class="card" style="margin-bottom:24px;">
         <div class="card-title">
           <span>🧠 步驟二實戰：打造「台達電 AI 專業分身」知識庫指令生成器（第 5～6 週）</span>
-          <button class="copy-btn" onclick="copyText('kb-output', this)">📋 複製知識庫指令</button>
+          <div class="btn-group">
+            <button class="copy-btn" onclick="copyText('kb-output', this)">📋 複製指令</button>
+            <button class="gemini-btn" onclick="copyAndOpenGemini('kb-output', this)">🚀 複製並開啟 Gemini</button>
+          </div>
         </div>
-        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">貼上你從公開資訊觀測站 (MOPS) 下載的年報摘要、法說會重點或圖表文字轉譯，系統會自動加上「僅依提供資料回答」的防幻覺邊界：</p>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">左側輸入 MOPS 財報資料（或點「✨ 填入測試範例」），右側自動組裝防幻覺系統提示詞，再點「🚀 複製並開啟 Gemini」貼上即可執行：</p>
         <div class="grid-2">
           <div>
             <div class="form-group" style="margin-bottom:10px;">
@@ -803,12 +823,15 @@
               </select>
             </div>
             <div class="form-group">
-              <label>貼上你的 MOPS 財報／法說會原始資料</label>
-              <textarea id="kb-raw" rows="6" oninput="buildKbPrompt()" placeholder="例如：115年Q3四大事業單季外部客戶佔比：電源及零組件 53.8%、基礎設施 33.4%、自動化 8.1%、交通 4.6%；Q3單季毛利率 34.08%，Q1-Q3自由現金流 452.8億元..."></textarea>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <label style="margin-bottom:0;">貼上你的 MOPS 財報／法說會原始資料</label>
+                <button type="button" class="sample-btn" onclick="fillKbSample()">✨ 填入測試範例</button>
+              </div>
+              <textarea id="kb-raw" rows="6" oninput="buildKbPrompt()" onkeyup="buildKbPrompt()" onchange="buildKbPrompt()" placeholder="例如：115年Q3四大事業單季外部客戶佔比：電源及零組件 53.8%、基礎設施 33.4%、自動化 8.1%、交通 4.6%；Q3單季毛利率 34.08%，Q1-Q3自由現金流 452.8億元..."></textarea>
             </div>
           </div>
           <div>
-            <label style="display:block; font-size:12px; font-weight:600; color:var(--text-secondary); margin-bottom:5px;">生成的 AI 專業分身系統指令（可直接貼給 AI）</label>
+            <label style="display:block; font-size:12px; font-weight:600; color:var(--text-secondary); margin-bottom:5px;">生成的 AI 專業分身系統指令（自動組裝完成）</label>
             <div class="prompt-body" id="kb-output" style="margin-top:0; min-height:175px;"></div>
           </div>
         </div>
@@ -843,7 +866,7 @@
     <section id="tab-prompts" class="tab-panel">
       <div class="section-header">
         <h2>台達電 (2308) 專屬 12 道 AI 財報體檢指令庫</h2>
-        <p>內建「角色 ＋ 資料範圍 ＋ 判斷標準 ＋ 結論分類 ＋ 不確定性標註」四要素，點擊即可一鍵複製使用</p>
+        <p>內建「角色 ＋ 資料範圍 ＋ 判斷標準 ＋ 結論分類 ＋ 不確定性標註」四要素，點擊即可複製並前往 Gemini 執行</p>
       </div>
 
       <div class="alert-box">
@@ -854,12 +877,19 @@
       <div class="card" style="margin-bottom:20px; border-color:var(--accent-walnut);">
         <div class="card-title">
           <span>📰 指令⑫ 實戰：近一月新聞情緒 × 財報矛盾分析組裝器（第 9 週）</span>
-          <button class="copy-btn" onclick="copyText('news-prompt-output', this)">📋 複製新聞矛盾指令</button>
+          <div class="btn-group">
+            <button class="copy-btn" onclick="copyText('news-prompt-output', this)">📋 複製指令</button>
+            <button class="gemini-btn" onclick="copyAndOpenGemini('news-prompt-output', this)">🚀 複製並開啟 Gemini</button>
+          </div>
         </div>
+        <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:10px;">在左側貼上台達電新聞標題（或點「✨ 填入測試範例」），右側會自動結合 115 年 Q3 財報數字打包指令，點擊「🚀 複製並開啟 Gemini」即可讓 AI 產出分析結果：</p>
         <div class="grid-2">
           <div class="form-group">
-            <label>貼上近一個月台達電 (2308) 新聞標題與摘要</label>
-            <textarea id="news-input" rows="5" oninput="buildNewsPrompt()" placeholder="例如：&#10;1. 台達電 AI 伺服器電源訂單滿手，液冷散熱下半年放量&#10;2. 歐洲電動車需求放緩，車用事業成長承壓&#10;3. 台達電泰國擴廠資本支出創高..."></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <label style="margin-bottom:0;">貼上近一個月台達電 (2308) 新聞標題與摘要</label>
+              <button type="button" class="sample-btn" onclick="fillNewsSample()">✨ 填入測試範例</button>
+            </div>
+            <textarea id="news-input" rows="5" oninput="buildNewsPrompt()" onkeyup="buildNewsPrompt()" onchange="buildNewsPrompt()" placeholder="例如：&#10;1. 台達電 AI 伺服器電源訂單滿手，液冷散熱下半年放量&#10;2. 歐洲電動車需求放緩，車用事業成長承壓&#10;3. 台達電泰國擴廠資本支出創高..."></textarea>
           </div>
           <div>
             <label style="display:block; font-size:12px; font-weight:600; color:var(--text-secondary); margin-bottom:5px;">自動組裝的指令⑫（含財報基準對照）</label>
@@ -898,8 +928,14 @@
 
       <div class="grid-2">
         <div class="card">
-          <div class="card-title">📋 可直接複製使用的「資深投資人質詢 Skill」系統提示詞</div>
-          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">將以下內容貼給 AI，即可啟動一對一投資答辯模式：</p>
+          <div class="card-title">
+            <span>📋 資深投資人質詢 Skill 系統提示詞</span>
+            <div class="btn-group">
+              <button class="copy-btn" onclick="copyText('skill-prompt-text', this)">📋 複製指令</button>
+              <button class="gemini-btn" onclick="copyAndOpenGemini('skill-prompt-text', this)">🚀 複製並開啟 Gemini</button>
+            </div>
+          </div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">點擊「🚀 複製並開啟 Gemini」貼上，即可啟動一對一機構投資人答辯模式：</p>
           <div class="prompt-body" id="skill-prompt-text">你現在是一位擁有 20 年台股與全球科技硬體研究經驗的「資深機構投資人（基金經理人）」，風格嚴謹、數據導向、不聽空泛故事。
 
 【任務目標】
@@ -916,7 +952,6 @@
 - 嚴禁直接幫我做買賣決定。
 - 若我的回答缺乏財報數字支撐，請直接指出「論據不足」並要求補充。
 - 5 題結束後，請給出一份《投資提案審查評分表》（滿分 100 分）與最大盲點提醒。</div>
-          <button class="copy-btn" style="margin-top:12px;" onclick="copyText('skill-prompt-text', this)">📋 複製資深投資人 Skill 指令</button>
         </div>
 
         <div class="card">
@@ -1085,7 +1120,6 @@ async function fetchFromTwse() {
   json.msgArray.forEach(item => {
     const code = item.c;
     const yesterday = parseFloat(item.y) || 0;
-    // z 為最新盤中成交價；若剛開盤尚未撮合或盤後為 '-'，改取最佳買/賣揭示價或昨收
     let current = parseFloat(item.z);
     if (isNaN(current) || current <= 0) {
       const bestBid = parseFloat((item.b || '').split('_')[0]);
@@ -1109,7 +1143,7 @@ async function fetchFromTwse() {
   return map['2308'] ? map : null;
 }
 
-// 來源 2：Anue 鉅亨網即時報價 API（帶防快取時間戳）
+// 來源 2：Anue 鉅亨網即時報價 API
 async function fetchFromCnyes() {
   const symbols = 'TWS:2308:STOCK,TWS:1519:STOCK,TWS:1513:STOCK,TWS:2301:STOCK';
   const cnyesUrl = `https://ws.api.cnyes.com/ws/api/v1/quote/quotes/${symbols}?column=A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z&_=${Date.now()}`;
@@ -1173,23 +1207,19 @@ async function fetchLiveStock(isManual = false) {
     statusEl.innerHTML = '<span class="status-dot" style="background:#B47B2B;"></span>強制刷新交易所即時報價...';
   }
 
-  // 1. 優先嘗試 TWSE 證交所官方盤中即時行情
   const twseMap = await fetchFromTwse();
   if (twseMap && applyQuoteToUI(twseMap, 'TWSE 證交所即時')) return;
 
-  // 2. 次選 Anue 鉅亨網即時報價
   const cnyesMap = await fetchFromCnyes();
   if (cnyesMap && applyQuoteToUI(cnyesMap, '鉅亨網即時')) return;
 
-  // 3. 第三備援 Yahoo Finance 即時報價
   const yahooMap = await fetchFromYahoo();
   if (yahooMap && applyQuoteToUI(yahooMap, 'Yahoo即時報價')) return;
 
-  // 4. 若三路皆遭網路環境阻擋，顯示離線參考價並保留使用者手動輸入值
   statusEl.innerHTML = `<span class="status-dot" style="background:#B47B2B;"></span>離線參考 (<a href="https://www.cnyes.com/twstock/2308" target="_blank" rel="noopener noreferrer" style="color:#8B5A2B; font-weight:700;">鉅亨網查看</a>)`;
   if (document.getElementById('live-price').textContent === '--') {
     applyQuoteToUI({
-      '2308': { price: 919.0, yesterday: 940.0, diff: -21.0, pct: -2.23, open: 916.0, high: 939.0, low: 900.0, vol: 14975 },
+      '2308': { price: 971.0, yesterday: 919.0, diff: 52.0, pct: 5.66, open: 916.0, high: 980.0, low: 870.0, vol: 20965 },
       '1519': { price: 615.0, yesterday: 602.0, diff: 13.0, pct: 2.16 },
       '1513': { price: 164.5, yesterday: 165.5, diff: -1.0, pct: -0.60 },
       '2301': { price: 108.5, yesterday: 107.5, diff: 1.0, pct: 0.93 }
@@ -1197,7 +1227,6 @@ async function fetchLiveStock(isManual = false) {
   }
 }
 
-// 當使用者在計算機手動輸入股價時，同步更新頂部報價與戰情表
 function onManualPriceInput() {
   const manualPrice = parseFloat(document.getElementById('calc-price').value);
   if (!isNaN(manualPrice) && manualPrice > 0) {
@@ -1206,7 +1235,7 @@ function onManualPriceInput() {
   runValuation();
 }
 
-// 計算本益比歷史區間（財報狗 5 年河流圖 16.9x / 24.4x / 31.9x）與 1/3 × 3 分批進場價位
+// 計算本益比歷史區間與 1/3 × 3 分批進場價位
 function runValuation() {
   const eps = parseFloat(document.getElementById('calc-eps').value) || 1;
   const price = parseFloat(document.getElementById('calc-price').value) || 0;
@@ -1254,13 +1283,13 @@ function runValuation() {
   buildWarRoomPrompt();
 }
 
-// 計算簡化自由現金流 (FCF) 折現內在價值並與目前市價比較
+// 計算簡化自由現金流 (FCF) 折現內在價值
 function runFcfValuation() {
   const fcfTotal = parseFloat(document.getElementById('fcf-annual').value) || 0;
   const shares = parseFloat(document.getElementById('fcf-shares').value) || 25.98;
   const g = (parseFloat(document.getElementById('fcf-growth').value) || 0) / 100;
   const mos = (parseFloat(document.getElementById('fcf-mos').value) || 0) / 100;
-  const price = parseFloat(document.getElementById('calc-price')?.value) || 919;
+  const price = parseFloat(document.getElementById('calc-price')?.value) || 971;
 
   const fcfPerShare = shares > 0 ? (fcfTotal / shares) : 0;
   const nextFcfPerShare = fcfPerShare * (1 + g);
@@ -1333,7 +1362,7 @@ function runStressTest() {
 
 // 動態組裝戰情表與期末簡報大綱輸出
 function buildWarRoomPrompt() {
-  const price = parseFloat(document.getElementById('calc-price')?.value) || 919;
+  const price = parseFloat(document.getElementById('calc-price')?.value) || 971;
   const eps = parseFloat(document.getElementById('calc-eps')?.value) || 35.62;
   const peMid = parseFloat(document.getElementById('pe-mid')?.value) || 24.4;
   const midPriceNum = eps * peMid;
@@ -1423,10 +1452,21 @@ function buildWarRoomPrompt() {
   if (outEl) outEl.textContent = `${tableBlock}\n\n${taskBlock}`;
 }
 
+// 填入知識庫測試範例
+function fillKbSample() {
+  const el = document.getElementById('kb-raw');
+  el.value = `【台達電 115 年第 3 季合併財報摘要 (MOPS)】
+1. 單季營業收入：1,970.59 億元；單季營業毛利：671.55 億元（毛利率 34.08%）；單季營業利益：326.17 億元（營益率 16.55%）。
+2. 前三季累計稀釋 EPS：26.59 元（單季稀釋 EPS 9.03 元）。
+3. 附註十四四大事業單季外部客戶佔比：電源及零組件 53.8%、基礎設施 33.4%、自動化 8.1%、交通 4.6%（其他 0.14%）。
+4. 現金流與資產負債：前三季營業活動現金流入 901.6 億元、資本支出 448.8 億元、自由現金流 452.8 億元；帳上現金及約當現金 2,090.2 億元，負債比 54.00%。`;
+  buildKbPrompt();
+}
+
 // 動態組裝步驟二「AI 專業分身」知識庫指令
 function buildKbPrompt() {
   const focus = document.getElementById('kb-focus')?.value || '年報章節摘要與四大事業營收結構';
-  const raw = document.getElementById('kb-raw')?.value.trim() || '（請於左側貼上你從 MOPS 下載的台達電年報／法說會數據）';
+  const raw = document.getElementById('kb-raw')?.value.trim() || '（請於左側貼上你從 MOPS 下載的台達電年報／法說會數據，或點「✨ 填入測試範例」）';
   const out = `【角色】你是我的「台達電 (2308) 專屬財報知識庫分身」。
 【嚴格邊界】你只能根據下方我提供的 MOPS 官方財報與法說會資料回答，嚴禁自行上網搜尋或編造未提供的數字；若資料中缺乏某項數據，請直接標註「資料缺漏／不確定」。
 
@@ -1439,9 +1479,19 @@ ${raw}`;
   if (el) el.textContent = out;
 }
 
+// 填入新聞測試範例
+function fillNewsSample() {
+  const el = document.getElementById('news-input');
+  el.value = `1. 台達電 11 月營收即將揭曉！700 億元是基本門檻？法人財測透露端倪
+2. AI 伺服器電源與液冷散熱出貨暢旺，帶動台達電毛利率站穩 34% 以上
+3. 歐洲電動車需求成長放緩，車用事業短期營收動能承壓
+4. 美國關稅退還與年底投信結帳賣壓交織，股價高檔震盪後回測支撐`;
+  buildNewsPrompt();
+}
+
 // 動態組裝指令⑫「新聞情緒 × 財報矛盾分析」
 function buildNewsPrompt() {
-  const news = document.getElementById('news-input')?.value.trim() || '（請於左側貼上近一個月台達電新聞標題與摘要）';
+  const news = document.getElementById('news-input')?.value.trim() || '（請於左側貼上近一個月台達電新聞標題與摘要，或點「✨ 填入測試範例」）';
   const out = `【角色】你是擅長識破市場雜訊的逆向思考分析師。
 【財報基準對照】台達電 (2308) 115 年 Q3 合併財報最新基準：單季毛利率 34.08%、電源及零組件佔比 53.8%、基礎設施 33.4%、自動化 8.1%、交通(EV) 4.6%、前三季自由現金流 452.8 億元。
 【分析任務】
@@ -1494,9 +1544,10 @@ function renderPrompts() {
           <strong style="font-size:16px;">${p.title}</strong>
           <span style="color:var(--text-secondary); font-size:13px; margin-left:8px;">— 解決問題：${p.q}</span>
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
+        <div class="btn-group">
           <span class="badge badge-plum">結論格式：${p.badge}</span>
-          <button class="copy-btn" onclick="copyText('prompt-txt-${idx}', this)">複製指令</button>
+          <button class="copy-btn" onclick="copyText('prompt-txt-${idx}', this)">📋 複製</button>
+          <button class="gemini-btn" onclick="copyAndOpenGemini('prompt-txt-${idx}', this)">🚀 複製並開啟 Gemini</button>
         </div>
       </div>
       <div class="prompt-body" id="prompt-txt-${idx}">${p.text}</div>
@@ -1569,8 +1620,8 @@ function evaluateSimAnswer() {
   `;
 }
 
-function copyText(elementId, btn) {
-  const text = document.getElementById(elementId).innerText;
+// 複製文字通用函式
+function performCopy(text) {
   const textarea = document.createElement('textarea');
   textarea.value = text;
   textarea.style.position = 'fixed';
@@ -1579,21 +1630,38 @@ function copyText(elementId, btn) {
   textarea.select();
   try {
     document.execCommand('copy');
-    const orig = btn.textContent;
-    btn.textContent = '✓ 已複製！';
-    btn.style.borderColor = '#5C6B50';
-    btn.style.color = '#3D4B34';
-    btn.style.background = '#E5ECE0';
-    setTimeout(() => {
-      btn.textContent = orig;
-      btn.style.borderColor = '';
-      btn.style.color = '';
-      btn.style.background = '';
-    }, 1800);
   } catch (err) {
     if (navigator.clipboard) navigator.clipboard.writeText(text);
   }
   document.body.removeChild(textarea);
+}
+
+function copyText(elementId, btn) {
+  const text = document.getElementById(elementId).innerText;
+  performCopy(text);
+  const orig = btn.textContent;
+  btn.textContent = '✓ 已複製！';
+  btn.style.borderColor = '#5C6B50';
+  btn.style.color = '#3D4B34';
+  btn.style.background = '#E5ECE0';
+  setTimeout(() => {
+    btn.textContent = orig;
+    btn.style.borderColor = '';
+    btn.style.color = '';
+    btn.style.background = '';
+  }, 1800);
+}
+
+// 做法 A 核心函式：一鍵複製組裝好的指令並開啟 Gemini
+function copyAndOpenGemini(elementId, btn) {
+  const text = document.getElementById(elementId).innerText;
+  performCopy(text);
+  const orig = btn.textContent;
+  btn.textContent = '✓ 已複製，開啟 Gemini 中...';
+  setTimeout(() => {
+    btn.textContent = orig;
+  }, 2200);
+  window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
 }
 
 // 頁面載入初始化（每 15 秒自動同步一次盤中即時報價）
